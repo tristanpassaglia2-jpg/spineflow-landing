@@ -4001,6 +4001,246 @@
           ]
         }
       ]
+    },
+    "core_deportistas": {
+      "name": "Core para deportistas con lumbalgia",
+      "module": "lumbar",
+      "duration_weeks": 4,
+      "intro": "Programa intenso de 4 semanas para deportistas jóvenes con dolor lumbar: 7 ejercicios de core, 3 veces por semana en días no seguidos. Antes de empezar: si el dolor baja por la pierna, te despierta de noche o te duele arquear la espalda hacia atrás, consultá a tu médico primero.",
+      "weeks": [
+        {
+          "number": 1,
+          "title": "Control",
+          "goal": "Aprender la técnica de los 7 ejercicios con buena forma.",
+          "note": "Calidad antes que cantidad: si se te desarma la forma, cortá la serie ahí.",
+          "dose": "Dosis de la Semana 1 de cada ejercicio. Descansá 30 a 45 segundos entre series y 1 minuto entre ejercicios.",
+          "pacing": "Si hacés las 3 sesiones con buena técnica y sin dolor al día siguiente, pasá a la Semana 2. Si amanecés peor, repetí esta semana.",
+          "sessions": [
+            {
+              "id": "core_deportistas-w1-s1",
+              "number": 1,
+              "title": "Técnica",
+              "free": true,
+              "duration_min": 25,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            },
+            {
+              "id": "core_deportistas-w1-s2",
+              "number": 2,
+              "title": "Control",
+              "free": false,
+              "duration_min": 25,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            },
+            {
+              "id": "core_deportistas-w1-s3",
+              "number": 3,
+              "title": "Base",
+              "free": false,
+              "duration_min": 25,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "title": "Resistencia",
+          "goal": "Sostener más tiempo y más repeticiones sin perder la forma.",
+          "note": "Molestia de hasta 3 sobre 10 durante el ejercicio está permitida, siempre que no empeore al día siguiente.",
+          "dose": "Dosis de la Semana 2 de cada ejercicio. El puente pasa a una pierna.",
+          "pacing": "Si completás todo sin que se te caiga la cadera en las planchas, pasá a la Semana 3. Si no, repetí esta semana.",
+          "sessions": [
+            {
+              "id": "core_deportistas-w2-s1",
+              "number": 4,
+              "title": "Resistencia",
+              "free": false,
+              "duration_min": 27,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            },
+            {
+              "id": "core_deportistas-w2-s2",
+              "number": 5,
+              "title": "Aguante",
+              "free": false,
+              "duration_min": 27,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            },
+            {
+              "id": "core_deportistas-w2-s3",
+              "number": 6,
+              "title": "Constancia",
+              "free": false,
+              "duration_min": 27,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "title": "Carga",
+          "goal": "Sumar carga: más series, banda o mancuerna y versiones más difíciles.",
+          "note": "Es una semana exigente. Dormí bien y no la hagas el mismo día de un partido o una competencia.",
+          "dose": "Dosis de la Semana 3 de cada ejercicio. El Copenhagen pasa al tobillo apoyado.",
+          "pacing": "Si terminás con la cintura cargada al día siguiente, volvé unos días a la Semana 2 y retomá.",
+          "sessions": [
+            {
+              "id": "core_deportistas-w3-s1",
+              "number": 7,
+              "title": "Carga",
+              "free": false,
+              "duration_min": 28,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            },
+            {
+              "id": "core_deportistas-w3-s2",
+              "number": 8,
+              "title": "Fuerza",
+              "free": false,
+              "duration_min": 28,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            },
+            {
+              "id": "core_deportistas-w3-s3",
+              "number": 9,
+              "title": "Potencia",
+              "free": false,
+              "duration_min": 28,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "title": "Rendimiento",
+          "goal": "Llevar el core a la exigencia de tu deporte.",
+          "note": "Cuando termines, mantené 2 sesiones por semana con esta dosis para que el dolor no vuelva.",
+          "dose": "Dosis de la Semana 4 de cada ejercicio, la máxima del programa.",
+          "pacing": "Si la semana te resulta liviana, repetila sumando segundos o repeticiones. Si te cuesta, volvé a la Semana 3.",
+          "sessions": [
+            {
+              "id": "core_deportistas-w4-s1",
+              "number": 10,
+              "title": "Rendimiento",
+              "free": false,
+              "duration_min": 30,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            },
+            {
+              "id": "core_deportistas-w4-s2",
+              "number": 11,
+              "title": "Exigencia",
+              "free": false,
+              "duration_min": 30,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            },
+            {
+              "id": "core_deportistas-w4-s3",
+              "number": 12,
+              "title": "Mantenimiento",
+              "free": false,
+              "duration_min": 30,
+              "exercises": [
+                "cd1",
+                "cd4",
+                "cd5",
+                "cd2",
+                "cd3",
+                "cd6",
+                "cd7"
+              ]
+            }
+          ]
+        }
+      ]
     }
   }
 }
