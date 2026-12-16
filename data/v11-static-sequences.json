@@ -907,5 +907,76 @@
     "pending": [
       "02.webp (tobillo cruzado sobre rodilla, tronco inclinado desde cadera)"
     ]
+  },
+  "cd1": {
+    "name": "Dead bug deportistas",
+    "phases": 3,
+    "files": [
+      "media/sequences/k3/02.webp",
+      "media/sequences/k3/01.webp",
+      "media/sequences/k3/03.webp"
+    ],
+    "status": "ready",
+    "note": "Reusa láminas de k3"
+  },
+  "cd2": {
+    "name": "Plancha frontal codos",
+    "phases": 1,
+    "files": [
+      "media/sequences/p17/02.webp"
+    ],
+    "status": "ready",
+    "note": "Reusa p17 fase 2 (plancha frontal desde pies)"
+  },
+  "cd3": {
+    "name": "Plancha lateral desde pies",
+    "phases": 1,
+    "files": [
+      "media/sequences/p17/01.webp"
+    ],
+    "status": "ready",
+    "note": "Reusa p17 fase 1 (plancha lateral completa)"
+  },
+  "cd4": {
+    "name": "Bird dog deportistas",
+    "phases": 3,
+    "files": [
+      "media/sequences/k4/02.webp",
+      "media/sequences/k4/01.webp",
+      "media/sequences/k4/03.webp"
+    ],
+    "status": "ready",
+    "note": "Reusa láminas de k4"
+  },
+  "cd5": {
+    "name": "Puente a una pierna",
+    "phases": 3,
+    "files": [
+      "media/sequences/l5/01.webp",
+      "media/sequences/l5/02.webp",
+      "media/sequences/l5/03.webp"
+    ],
+    "status": "ready",
+    "note": "Reusa láminas de l5 (puente y puente unipodal)"
+  },
+  "cd6": {
+    "name": "Copenhagen",
+    "phases": 1,
+    "files": [
+      "media/sequences/pub3/01.webp"
+    ],
+    "status": "ready",
+    "note": "Reusa pub3 (3 fases iguales)"
+  },
+  "cd7": {
+    "name": "Superman alternado",
+    "phases": 3,
+    "files": [
+      "media/sequences/l3/01.webp",
+      "media/sequences/l3/03.webp",
+      "media/sequences/l3/02.webp"
+    ],
+    "status": "ready",
+    "note": "Reusa l3: prono, alternado, brazos y piernas juntos"
   }
 }
