@@ -1906,5 +1906,131 @@
     ],
     "variants": "Regresión: solo brazos o solo piernas. Progresión: con banda elástica en tobillos.",
     "muscles": "Transverso abdominal, oblicuos, core estabilizador anti-rotacional"
+  },
+  "cd1": {
+    "name": "Dead bug (insecto muerto) para deportistas",
+    "level": "Intermedio",
+    "reps": "Lento: 3 segundos para estirar, 3 para volver",
+    "series": "Semana 1: 3 × 8 por lado · Semana 2: 3 × 10 · Semana 3: 4 × 8 con banda o mancuerna · Semana 4: 4 × 10 con banda o mancuerna",
+    "position": "Acostado/a boca arriba, brazos hacia el techo, caderas y rodillas a 90°",
+    "breathing": "Soltá el aire mientras estirás brazo y pierna. Tomá aire al volver. Nunca aguantes la respiración.",
+    "warning": "La zona lumbar queda pegada al piso todo el tiempo. Si se despega, acortá el recorrido de la pierna. Si aparece dolor que baja por la pierna, pará el ejercicio.",
+    "steps": [
+      "Acostate boca arriba con los brazos estirados hacia el techo y las rodillas dobladas en ángulo recto, como una mesa.",
+      "Apretá la panza como si te fueran a pegar y aplastá la cintura contra el piso.",
+      "Estirá despacio el brazo derecho hacia atrás y la pierna izquierda hacia adelante, sin tocar el piso. Tardá 3 segundos.",
+      "Volvé despacio al centro, también en 3 segundos, sin despegar la cintura del piso.",
+      "Repetí con el otro brazo y la otra pierna. Las semanas 3 y 4 sostené una banda o una mancuerna liviana con las manos."
+    ],
+    "variants": "Más fácil: mové solo las piernas, con los brazos cruzados sobre el pecho. Más difícil: mancuerna de 2 a 4 kg en las manos o pierna más cerca del piso.",
+    "muscles": "Transverso abdominal, oblicuos, recto abdominal, multífidos — control anti-extensión"
+  },
+  "cd2": {
+    "name": "Plancha frontal sobre codos",
+    "level": "Intermedio",
+    "reps": "Sostené la posición respirando normal",
+    "series": "Semana 1: 3 × 30 seg · Semana 2: 3 × 45 seg · Semana 3: 4 × 45 seg · Semana 4: 4 × 60 seg levantando un pie por vez",
+    "position": "Boca abajo, apoyado/a en antebrazos y puntas de pie, cuerpo en línea recta",
+    "breathing": "Respirá normal durante toda la plancha. Si no podés respirar, estás apretando de más o te pasaste de tiempo.",
+    "warning": "La cintura no se hunde ni la cola sube. Si perdés la línea antes de terminar, cortá la serie ahí. Dolor lumbar durante la plancha es señal de bajar el tiempo.",
+    "steps": [
+      "Apoyá los antebrazos en el piso con los codos justo debajo de los hombros.",
+      "Estirá las piernas hacia atrás y apoyate en las puntas de los pies.",
+      "Apretá panza y glúteos para que el cuerpo quede recto de la cabeza a los talones.",
+      "Sostené el tiempo de tu semana respirando normal y mirando al piso.",
+      "Bajá las rodillas, descansá 30 a 45 segundos y repetí. En la semana 4 levantá un pie 5 segundos, después el otro."
+    ],
+    "variants": "Más fácil: apoyá las rodillas. Más difícil: levantá un pie por vez o apretá todo el cuerpo al máximo en tandas de 10 segundos.",
+    "muscles": "Transverso abdominal, recto abdominal, oblicuos, glúteos, deltoides — estabilidad anti-extensión"
+  },
+  "cd3": {
+    "name": "Plancha lateral desde los pies",
+    "level": "Avanzado",
+    "reps": "Sostené la posición de cada lado",
+    "series": "Semana 1: 3 × 25 seg por lado · Semana 2: 3 × 35 seg · Semana 3: 4 × 40 seg · Semana 4: 4 × 45 seg con la pierna de arriba elevada",
+    "position": "De costado, apoyado/a en un antebrazo y en el borde de los pies, cuerpo en línea recta",
+    "breathing": "Respiración normal. No aguantes el aire.",
+    "warning": "La cadera no cae hacia el piso. Si no podés sostener la línea, hacé el resto del tiempo con la rodilla de abajo apoyada.",
+    "steps": [
+      "Acostate de costado y apoyá el antebrazo con el codo justo debajo del hombro.",
+      "Estirá las piernas y apoyá un pie delante del otro, o uno encima del otro.",
+      "Subí la cadera hasta que el cuerpo quede recto de la cabeza a los pies.",
+      "Sostené el tiempo de tu semana respirando normal. En la semana 4 levantá la pierna de arriba.",
+      "Bajá despacio, descansá 30 segundos y hacé el otro lado."
+    ],
+    "variants": "Más fácil: con la rodilla de abajo apoyada. Más difícil: con la pierna de arriba elevada o bajando y subiendo la cadera despacio.",
+    "muscles": "Oblicuos, cuadrado lumbar, glúteo medio — estabilidad lateral del tronco"
+  },
+  "cd4": {
+    "name": "Bird dog para deportistas",
+    "level": "Intermedio",
+    "reps": "Sostené 5 segundos estirado/a en cada repetición",
+    "series": "Semana 1: 3 × 8 por lado · Semana 2: 3 × 10 por lado · Semana 3: 4 × 8 tocando codo con rodilla · Semana 4: 4 × 10 tocando codo con rodilla",
+    "position": "En cuatro apoyos: manos debajo de los hombros, rodillas debajo de las caderas",
+    "breathing": "Soltá el aire al estirar. Tomá aire al volver.",
+    "warning": "La cadera no gira ni se inclina. Imaginá un vaso de agua apoyado en la cintura que no se puede caer.",
+    "steps": [
+      "Ponete en cuatro apoyos con las manos debajo de los hombros y las rodillas debajo de las caderas.",
+      "Apretá la panza y dejá la espalda recta, sin arquearla.",
+      "Estirá el brazo derecho hacia adelante y la pierna izquierda hacia atrás, a la altura del tronco.",
+      "Sostené 5 segundos sin mover la cadera. En las semanas 3 y 4, después juntá el codo con la rodilla debajo del cuerpo.",
+      "Volvé controlado y repetí del otro lado."
+    ],
+    "variants": "Más fácil: mové solo el brazo o solo la pierna. Más difícil: tocá codo con rodilla entre repeticiones o sumá una banda en el pie.",
+    "muscles": "Multífidos, erectores espinales, glúteo mayor, oblicuos — estabilidad anti-rotación"
+  },
+  "cd5": {
+    "name": "Puente de glúteos a una pierna",
+    "level": "Avanzado",
+    "reps": "Sostené 3 segundos arriba",
+    "series": "Semana 1: 3 × 12 con las dos piernas · Semana 2: 3 × 8 por pierna · Semana 3: 3 × 10 por pierna · Semana 4: 4 × 12 por pierna",
+    "position": "Acostado/a boca arriba, rodillas dobladas, pies apoyados al ancho de caderas",
+    "breathing": "Soltá el aire al subir la cadera. Tomá aire al bajar.",
+    "warning": "Arriba la línea va de hombros a rodillas, sin arquear la cintura. A una pierna, la pelvis queda nivelada y no se cae hacia el lado de la pierna suelta.",
+    "steps": [
+      "Acostate boca arriba con las rodillas dobladas y los pies apoyados al ancho de tu cadera.",
+      "Apretá la panza y empujá el piso con los talones para subir la cadera.",
+      "Arriba apretá los glúteos 3 segundos, con el cuerpo recto de hombros a rodillas.",
+      "Desde la semana 2 estirá una pierna hacia el techo y subí empujando solo con la otra.",
+      "Bajá despacio. Hacé todas las repeticiones de una pierna y después cambiá."
+    ],
+    "variants": "Más fácil: con las dos piernas apoyadas. Más difícil: con banda elástica por encima de las rodillas o con 5 segundos arriba.",
+    "muscles": "Glúteo mayor, glúteo medio, isquiotibiales, core estabilizador"
+  },
+  "cd6": {
+    "name": "Copenhagen (plancha lateral de aductores)",
+    "level": "Avanzado",
+    "reps": "Necesitás un banco o una silla firme",
+    "series": "Semana 1: 3 × 20 seg por lado con la rodilla apoyada · Semana 2: 3 × 30 seg con la rodilla · Semana 3: 3 × 6 repeticiones por lado con el tobillo · Semana 4: 3 × 8 con el tobillo",
+    "position": "De costado, apoyado/a en un antebrazo, con la pierna de arriba sobre un banco o silla firme",
+    "breathing": "Soltá el aire al subir. Respirá normal mientras sostenés.",
+    "warning": "Es el ejercicio más exigente del programa. Si duele la ingle o la cara interna del muslo, volvé a la versión con la rodilla apoyada. Usá un banco o una silla que no se mueva.",
+    "steps": [
+      "Acostate de costado al lado de un banco y apoyá el antebrazo con el codo debajo del hombro.",
+      "Apoyá la pierna de arriba en el banco: semanas 1 y 2 la rodilla, semanas 3 y 4 el tobillo, como en la foto.",
+      "Subí la cadera hasta que el cuerpo quede recto, haciendo fuerza con la pierna de arriba contra el banco.",
+      "Semanas 1 y 2: sostené el tiempo. Semanas 3 y 4: subí la pierna de abajo hasta tocar el banco y bajala, esas son las repeticiones.",
+      "Bajá despacio y hacé el otro lado."
+    ],
+    "variants": "Más fácil: rodilla apoyada en el banco. Más difícil: tobillo apoyado y pierna de abajo que sube hasta el banco.",
+    "muscles": "Aductores, oblicuos, glúteo medio — estabilidad lateral y de la pelvis"
+  },
+  "cd7": {
+    "name": "Superman alternado",
+    "level": "Intermedio",
+    "reps": "Sostené 3 segundos arriba, en rango moderado",
+    "series": "Semana 1: 3 × 10 por lado · Semana 2: 3 × 12 por lado · Semana 3: 4 × 10 brazos y piernas juntos · Semana 4: 4 × 12 brazos y piernas juntos",
+    "position": "Boca abajo, brazos estirados al frente, piernas rectas",
+    "breathing": "Soltá el aire al subir. Tomá aire al bajar.",
+    "warning": "Subí poco, 10 a 15 cm del piso. Si te duele la cintura al arquear la espalda hacia atrás, salteá este ejercicio y consultá a tu médico.",
+    "steps": [
+      "Acostate boca abajo con los brazos estirados al frente y las piernas rectas.",
+      "Apretá la panza y mirá al piso, con el cuello largo.",
+      "Subí el brazo derecho y la pierna izquierda unos 10 a 15 centímetros y sostené 3 segundos.",
+      "Bajá despacio y hacé lo mismo con el otro brazo y la otra pierna.",
+      "En las semanas 3 y 4 subí los dos brazos y las dos piernas juntos, siempre poquito."
+    ],
+    "variants": "Más fácil: subí solo los brazos o solo las piernas. Más difícil: brazos y piernas juntos con 5 segundos arriba.",
+    "muscles": "Erectores espinales, multífidos, glúteo mayor, deltoides posterior"
   }
 }
