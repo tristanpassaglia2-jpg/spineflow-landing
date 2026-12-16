@@ -39,7 +39,7 @@ h1,h2,h3{font-family:var(--serif);letter-spacing:-.015em;line-height:1.06}
 .vertebra:before{content:"";width:6px;height:6px;border-radius:50%;background:#cfe0dc;transition:background .5s ease}
 .vertebra.active{border-color:var(--teal2);background:var(--mint);box-shadow:0 0 0 6px rgba(24,168,159,.12)}
 .vertebra.active:before{background:var(--teal)}
-@media(min-width:1240px){.spine-rail{display:block}}
+@media(min-width:1240px){.spine-rail{display:block}.split-col:first-child{padding-left:110px}}
 
 /* ============ NAV ============ */
 .nav{position:sticky;top:0;z-index:40;background:rgba(246,244,238,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -206,6 +206,12 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
 .ios-guide li{counter-increment:step;display:flex;gap:12px;align-items:flex-start;margin-bottom:16px;font-size:14.5px;color:var(--ink)}
 .ios-guide li:before{content:counter(step);flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
 .ios-guide .ios-ico{font-size:18px;vertical-align:middle}
+/* Link compartido por un paciente (?zona=lumbar&p=lumbalgia) */
+.shared-banner{display:flex;gap:12px;align-items:flex-start;background:#e9f8f1;border:1.5px solid #9fdcc4;border-radius:16px;padding:14px 16px;margin:0 0 20px;max-width:620px}
+.shared-banner .sb-ico{font-size:24px;line-height:1}
+.shared-banner p{margin:0;font-size:15.5px;color:var(--ink);line-height:1.45}
+.shared-banner strong{color:var(--teal)}
+.shared-banner a{display:inline-block;margin-top:10px;background:var(--teal);color:#fff;font-weight:750;padding:10px 16px;border-radius:12px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -231,6 +237,7 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
+      <div id="sharedBanner"></div>
       <span class="eyebrow">Diseñado por médicos y kinesiólogos especialistas en patología de columna vertebral</span>
       <h1>Rehabilitá tu columna desde tu casa, con <em>guía clínica</em> real</h1>
       <p class="lede">18 programas progresivos de rehabilitación de columna, indicados por tu médico y guiados paso a paso — <strong>sin moverte de tu casa, solo necesitás una colchoneta</strong>. Cada semana avanza según cómo responde tu cuerpo.</p>
@@ -445,6 +452,41 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
     </div>
   </div>
 </footer>
+
+<script>
+/* ============ LINK COMPARTIDO POR UN PACIENTE ============
+   spineflow.org/?zona=lumbar&p=lumbalgia → muestra el programa recomendado
+   y hace que todos los botones "Empezá gratis" lleven a /app con ese programa ya elegido. */
+(function(){
+  var PROGRAMAS = {
+    hernia_cervical:['Hernia de disco cervical','cervical'], occipital:['Síndrome occipital (dolor de nuca)','cervical'],
+    cervicalgia_espasmo:['Cervicalgia (dolor y contractura de cuello)','cervical'], desfiladero:['Síndrome del desfiladero torácico','cervical'],
+    espasmo_dorsal:['Espasmo dorsal','dorsal'], escoliosis:['Escoliosis','dorsal'], dorsalgia:['Dorsalgia (dolor de espalda media)','dorsal'],
+    hernia_lumbar:['Hernia lumbar con ciática','lumbar'], lumbalgia:['Lumbalgia (dolor de cintura)','lumbar'],
+    piramidal:['Síndrome piramidal (falsa ciática)','lumbar'], facetario:['Síndrome facetario','lumbar'], sacroileitis:['Sacroileítis','lumbar'],
+    pubalgia:['Pubalgia','lumbar'], postcirugia:['Recuperación después de una cirugía de columna','lumbar'],
+    plus60_fuerza:['+60 · Fuerza','60'], plus60_equilibrio:['+60 · Equilibrio','60'], plus60_core:['+60 · Zona media','60'], plus60_postura:['+60 · Postura','60']
+  };
+  var ZONAS = { cervical:['Cervical','cervicalgia_espasmo'], dorsal:['Dorsal','dorsalgia'], lumbar:['Lumbar','lumbalgia'], '60':['+60','plus60_fuerza'] };
+  var q, p, z;
+  try { q = new URLSearchParams(location.search); p = q.get('p') || ''; z = q.get('zona') || ''; } catch(e){ return; }
+  if (z === '+60' || z === ' 60') z = '60';
+  if (!PROGRAMAS[p]) p = '';
+  if (!p && ZONAS[z]) p = ZONAS[z][1];
+  if (!p) return;
+  z = PROGRAMAS[p][1];
+  var destino = '/app?zona=' + encodeURIComponent(z) + '&p=' + encodeURIComponent(p);
+  try { localStorage.setItem('sf_shared_link', JSON.stringify({ p: p, z: z, at: Date.now() })); } catch(e){}
+  Array.prototype.forEach.call(document.querySelectorAll('a[href="/app"]'), function(a){ a.setAttribute('href', destino); });
+  var box = document.getElementById('sharedBanner');
+  if (box) {
+    box.className = 'shared-banner';
+    box.innerHTML = '<span class="sb-ico">👋</span><div><p>Alguien te pasó SpineFlow. Tu programa recomendado: <strong></strong>. Podés empezarlo gratis.</p><a></a></div>';
+    box.querySelector('strong').textContent = PROGRAMAS[p][0];
+    var a = box.querySelector('a'); a.href = destino; a.textContent = 'Empezar mi programa gratis →';
+  }
+})();
+</script>
 
 <script>
 // Spine rail: nodo por sección, se ilumina la sección activa
