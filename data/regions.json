@@ -344,6 +344,21 @@
           "p20"
         ],
         "free_count": 2
+      },
+      {
+        "id": "core_deportistas",
+        "title": "Core para deportistas con lumbalgia",
+        "desc": "Fortalecimiento intenso de core para jóvenes que hacen deporte",
+        "ex": [
+          "cd1",
+          "cd4",
+          "cd5",
+          "cd2",
+          "cd3",
+          "cd6",
+          "cd7"
+        ],
+        "free_count": 2
       }
     ]
   },
