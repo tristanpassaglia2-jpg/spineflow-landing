@@ -54,7 +54,7 @@
   /* ── State ── */
   const state = {
     user: null, displayName: '', exercises: {}, regions: [], sequences: {}, programs: {}, view: 'landing',
-    currentRegion: null, currentPath: null, painLog: {}, currentExercise: null, currentWeek: null, currentSession: null, sessionQueue: [], sessionIndex: 0, phase: 0,
+    currentRegion: null, currentPath: null, currentZone: null, painLog: {}, currentExercise: null, currentWeek: null, currentSession: null, sessionQueue: [], sessionIndex: 0, phase: 0,
     premium: false, trialPathologies: [], dark: store.get('dark', false),
     favorites: [], history: [], completedSessions: [],
     scores: { eva: 3, odi: 18, ndi: 14 },
@@ -67,13 +67,6 @@
     lumbar: 'lumbalgia',
     '+60': 'plus60_fuerza'
   };
-  function needsOnboarding() {
-    if (store.get('onboardingDone', false)) return false;
-    if (state.completedSessions && state.completedSessions.length > 0) return false;
-    if (state.trialPathologies && state.trialPathologies.length > 0) return false;
-    return true;
-  }
-
   // Si el usuario activó una patología por QR médico, llevarlo directo a ella
   // Patología que llega en la dirección desde activar.html (/app?path=pubalgia)
   function prescribedFromUrl() {
@@ -83,7 +76,8 @@
     const fromUrl = prescribedFromUrl();
     let pathId = null;
     if (fromUrl && (state.premium || (state.trialPathologies || []).includes(fromUrl))) pathId = fromUrl;
-    if (!pathId && state.trialPathologies && state.trialPathologies.length > 0) pathId = state.trialPathologies[0];
+    // Sin ?path en la dirección: solo la abre si todavía no empezó nada (si ya empezó, entra a Mi última sesión)
+    if (!pathId && state.trialPathologies && state.trialPathologies.length > 0 && !store.get('lastPath', null) && !state.completedSessions.length) pathId = state.trialPathologies[0];
     if (!pathId) return false;
     // Encontrar la región de esta patología
     for (const region of (state.regions || [])) {
@@ -107,15 +101,145 @@
     return true;
   }
 
+  /* ══════════════════════════════════════
+     COMPARTÍ SPINEFLOW (boca a boca por WhatsApp)
+     El paciente manda un mensaje listo con un link a spineflow.org
+     con su zona ya marcada: https://spineflow.org/?zona=lumbar&p=lumbalgia
+     El amigo entra, crea su cuenta y cae directo en ese programa,
+     donde lo gratis es lo mismo que para cualquiera (nada Premium se regala).
+     El mensaje NO nombra a ningún médico.
+  ══════════════════════════════════════ */
+  const SHARE_BASE = 'https://spineflow.org/';
+  const ZONE_PARAM = { cervical: 'cervical', dorsal: 'dorsal', lumbar: 'lumbar', '+60': '60' };
+  const ZONE_FROM_PARAM = { cervical: 'cervical', dorsal: 'dorsal', lumbar: 'lumbar', '60': '+60', '+60': '+60' };
+  // Cómo se nombra cada patología en el mensaje, en palabras simples ("Estoy haciendo ejercicios para ...")
+  const SHARE_NAMES = {
+    hernia_cervical: 'una hernia de disco en el cuello',
+    occipital: 'el dolor de nuca que sube a la cabeza',
+    cervicalgia_espasmo: 'el dolor y la contractura de cuello',
+    desfiladero: 'las molestias de cuello que bajan al brazo',
+    espasmo_dorsal: 'la contractura de la espalda media',
+    escoliosis: 'la escoliosis',
+    dorsalgia: 'el dolor de espalda media',
+    hernia_lumbar: 'una hernia lumbar con dolor que baja a la pierna',
+    lumbalgia: 'el dolor de cintura',
+    piramidal: 'el dolor de glúteo que baja a la pierna',
+    facetario: 'el dolor de cintura',
+    sacroileitis: 'el dolor en la parte baja de la espalda',
+    pubalgia: 'la pubalgia',
+    postcirugia: 'recuperarme de una cirugía de columna',
+    plus60_fuerza: 'ganar fuerza',
+    plus60_equilibrio: 'mejorar el equilibrio',
+    plus60_core: 'fortalecer la zona media',
+    plus60_postura: 'mejorar la postura'
+  };
+  const SHARE_ZONE_NAMES = { cervical: 'el cuello', dorsal: 'la espalda', lumbar: 'la cintura', '+60': 'mantenerme fuerte y activo' };
+
+  // Lee el link compartido (?p=lumbalgia o ?zona=lumbar) y lo guarda hasta que la persona entre a su cuenta
+  function captureSharedLink() {
+    try {
+      const q = new URLSearchParams(location.search);
+      const p = (q.get('p') || '').trim();
+      const z = (q.get('zona') || '').trim();
+      if (!p && !z) return;
+      const clean = v => /^[a-z0-9_+]{2,40}$/i.test(v) ? v : '';
+      localStorage.setItem('sf_shared_link', JSON.stringify({ p: clean(p), z: clean(z), at: Date.now() }));
+      q.delete('p'); q.delete('zona');
+      const rest = q.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    } catch {}
+  }
+  // Devuelve { region, path } del link guardado, o null (vence a los 30 días)
+  function pendingShared() {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem('sf_shared_link') || 'null'); } catch {}
+    if (!data || !state.regions.length) return null;
+    if (data.at && Date.now() - data.at > 30 * 864e5) { try { localStorage.removeItem('sf_shared_link'); } catch {} return null; }
+    let pathId = data.p && pathById(data.p) ? data.p : null;
+    if (!pathId) { const zone = ZONE_FROM_PARAM[data.z]; if (zone) pathId = ONBOARDING_DEFAULTS[zone]; }
+    if (!pathId) return null;
+    const region = state.regions.find(r => (r.pathologies || []).some(p => p.id === pathId));
+    return region ? { region, path: pathById(pathId) } : null;
+  }
+  // Ya con la cuenta abierta: llevarlo al programa del link
+  function sharedRedirect() {
+    const shared = pendingShared();
+    if (!shared) return false;
+    try { localStorage.removeItem('sf_shared_link'); } catch {}
+    state.currentRegion = shared.region.id;
+    state.currentPath = shared.path.id;
+    state.view = 'pathology';
+    store.set('onboardingDone', true);
+    store.set('onboardingZone', shared.region.id);
+    return true;
+  }
+  // Qué patología comparte: la que tiene abierta, la que le indicaron o la de su zona
+  function sharePathId() {
+    if (state.currentPath && pathById(state.currentPath)) return state.currentPath;
+    if (state.trialPathologies && state.trialPathologies.length && pathById(state.trialPathologies[0])) return state.trialPathologies[0];
+    return lastProgramId();
+  }
+  function shareMessage() {
+    const pathId = sharePathId();
+    let region = null;
+    if (pathId) region = state.regions.find(r => (r.pathologies || []).some(p => p.id === pathId)) || null;
+    let link = SHARE_BASE, what = 'la columna';
+    if (pathId && region) {
+      link = SHARE_BASE + '?zona=' + encodeURIComponent(ZONE_PARAM[region.id] || region.id) + '&p=' + encodeURIComponent(pathId);
+      what = SHARE_NAMES[pathId] || SHARE_ZONE_NAMES[region.id] || 'la columna';
+    }
+    return `Estoy haciendo ejercicios con esta app para ${what} y me vienen bien. Probala gratis: ${link}`;
+  }
+  function openWhatsApp(text) {
+    const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+    let w = null;
+    try { w = window.open(url, '_blank'); } catch {}
+    if (w) { try { w.opener = null; } catch {} } else { window.location.href = url; }
+  }
+  async function copyText(text, textarea) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    try { textarea.focus(); textarea.select(); return document.execCommand('copy'); } catch { return false; }
+  }
+  function openShare() {
+    document.querySelector('.share-layer')?.remove();
+    const msg = shareMessage();
+    const canShare = typeof navigator.share === 'function';
+    const layer = document.createElement('div'); layer.className = 'modal-layer share-layer';
+    layer.innerHTML = `<div class="modal share-modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <span class="pill">💬 Compartí SpineFlow</span>
+      <h2 id="shareTitle">¿Conocés a alguien con el mismo problema?</h2>
+      <p class="muted">Mandale este mensaje. Lo podés cambiar antes de enviarlo.</p>
+      <textarea class="share-text" id="shareText" rows="4" aria-label="Mensaje para compartir">${msg.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>
+      <div class="modal-actions">
+        <button class="btn btn-whatsapp" data-share-wa>Enviar por WhatsApp</button>
+        <div class="share-row">
+          <button class="btn btn-light" data-share-copy>Copiar mensaje</button>
+          ${canShare ? '<button class="btn btn-light" data-share-other>Otra app</button>' : ''}
+        </div>
+        <button class="btn btn-ghost" data-share-close>Cerrar</button>
+      </div></div>`;
+    document.body.append(layer);
+    const ta = layer.querySelector('#shareText');
+    const current = () => (ta.value || '').trim() || msg;
+    layer.querySelector('[data-share-wa]').onclick = () => { openWhatsApp(current()); layer.remove(); };
+    layer.querySelector('[data-share-copy]').onclick = async () => { const ok = await copyText(current(), ta); toast(ok ? 'Mensaje copiado. Pegalo donde quieras.' : 'No se pudo copiar. Seleccioná el texto y copialo.'); };
+    layer.querySelector('[data-share-other]')?.addEventListener('click', async () => { try { await navigator.share({ text: current() }); layer.remove(); } catch {} });
+    layer.querySelector('[data-share-close]').onclick = () => layer.remove();
+    layer.addEventListener('click', e => { if (e.target === layer) layer.remove(); });
+  }
+
   const phases = ['Posición inicial', 'Movimiento', 'Pausa', 'Retorno', 'Repetición'];
-  const icons = { dashboard:'⌂', modules:'◫', progress:'↗', calendar:'▦', favorites:'♡' };
-  const labels = { dashboard:'Inicio', modules:'Mi programa', progress:'Mi progreso', calendar:'Calendario', favorites:'Favoritos' };
+  // Navegación simple: 3 pestañas (16/12/2026)
+  const icons = { dashboard:'⌂', last:'▶', account:'☺' };
+  const labels = { dashboard:'Inicio', last:'Mi última sesión', account:'Mi cuenta' };
+  const NAV_OF = { zone:'dashboard', pathology:'dashboard', exercise:'dashboard' };
 
   /* ══════════════════════════════════════
      INIT
   ══════════════════════════════════════ */
   async function init() {
     document.body.classList.toggle('dark', state.dark);
+    captureSharedLink();
     try {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
@@ -135,8 +259,11 @@
       state.exercises = await e.json(); state.regions = await r.json();
       try { if (seq && seq.ok) state.sequences = await seq.json(); } catch { state.sequences = {}; }
       try { if (prg && prg.ok) { const p = await prg.json(); state.programs = p.programs || {}; } } catch { state.programs = {}; }
+      // Llegó por un link compartido y no tiene cuenta: directo a crear cuenta
+      if (!state.user && pendingShared()) { state.view = 'login'; state.authView = 'register'; }
+      // Con cuenta abierta: link compartido o QR primero; si no, Mi última sesión (o Inicio si es nuevo)
+      if (state.user && !(sharedRedirect() || trialRedirect())) state.view = homeView();
       render();
-      if (state.user) trialRedirect() ? render() : (needsOnboarding() && setTimeout(showOnboarding, 400));
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
     } catch (error) {
       app.innerHTML = `<div class="boot"><span class="boot-mark">!</span><h2>No pudimos iniciar SpineFlow</h2><p>${error.message}. Usá un servidor local o Vercel, no abras el HTML con doble clic.</p></div>`;
@@ -147,10 +274,10 @@
         loadUserData().then(() => loadPainLog()).then(() => {
           if (goPendingCode()) return;
           state.view = 'dashboard';
-          if (trialRedirect()) { render(); return; }
+          if (sharedRedirect() || trialRedirect()) { render(); return; }
+          state.view = homeView();
           render();
-          if (needsOnboarding()) setTimeout(showOnboarding, 400);
-          else toast('¡Bienvenido/a!');
+          toast('¡Bienvenido/a!');
         });
       }
     });
@@ -252,7 +379,7 @@
     state.user = data.user;
     await loadUserData();
     if (goPendingCode()) return;
-    if (trialRedirect()) { clearPlayer(); render(); toast('¡Bienvenido/a!'); return; }
+    if (sharedRedirect() || trialRedirect()) { clearPlayer(); render(); toast('¡Bienvenido/a!'); return; }
     go('dashboard');
     toast('¡Bienvenido/a!');
   }
@@ -273,7 +400,7 @@
       if (name) await saveProfile({ display_name: name });
       await loadUserData();
       if (goPendingCode()) return;
-      if (trialRedirect()) { clearPlayer(); render(); toast('¡Cuenta creada! Bienvenido/a'); return; }
+      if (sharedRedirect() || trialRedirect()) { clearPlayer(); render(); toast('¡Cuenta creada! Bienvenido/a'); return; }
       go('dashboard');
       toast('¡Cuenta creada! Bienvenido/a');
     }
@@ -334,11 +461,13 @@
   /* ── Login / Registro / Recuperar ── */
   function renderLogin() {
     const v = state.authView || 'login';
+    const shared = pendingShared();
+    const registerSub = shared ? `Creá tu cuenta gratis y empezá tu programa de <strong>${shared.path.title}</strong>.` : 'La Sesión 1 de tu patología es gratis, para siempre.';
     let inner;
     if (v === 'register') {
       inner = `<button type="button" class="btn btn-ghost" data-auth-back>← Volver</button>
         <div class="brand"><span class="brand-mark">SF</span>SpineFlow</div>
-        <h1>Crear cuenta</h1><p class="muted">La Sesión 1 de tu patología es gratis, para siempre.</p>
+        <h1>Crear cuenta</h1><p class="muted">${registerSub}</p>
         <div id="authMsg"></div>
         <div class="field"><label>Nombre</label><input type="text" id="authName" placeholder="Tu nombre" autocomplete="name"></div>
         <div class="field"><label>Email</label><input type="email" id="authEmail" required placeholder="tu@email.com" autocomplete="email"></div>
@@ -380,61 +509,232 @@
      SHELL & PAGES
   ══════════════════════════════════════ */
   function shell(content) {
-    const nav = Object.keys(labels).map(v => `<button class="nav-item ${state.view===v?'active':''}" data-view="${v}"><span class="nav-icon">${icons[v]}</span>${labels[v]}</button>`).join('');
+    const active = NAV_OF[state.view] || state.view;
+    const nav = Object.keys(labels).map(v => `<button class="nav-item ${active===v?'active':''}" data-view="${v}"><span class="nav-icon">${icons[v]}</span>${labels[v]}</button>`).join('');
+    const tabs = Object.keys(labels).map(v => `<button class="tab-item ${active===v?'active':''}" data-view="${v}" ${active===v?'aria-current="page"':''}><span class="tab-icon" aria-hidden="true">${icons[v]}</span><span>${labels[v]}</span></button>`).join('');
     const name = state.displayName || state.user?.email?.split('@')[0] || '';
     const initial = name.charAt(0).toUpperCase() || 'U';
-    const hasTrial = state.trialPathologies.length > 0;
-    const planLabel = state.premium ? 'Premium activo' : (hasTrial ? 'Acceso prescrito' : 'Plan gratuito');
-    const planCta = state.premium ? 'Gestionar plan' : (hasTrial ? 'Suscribirme' : 'Ver Premium');
-    const planClass = state.premium ? 'btn-light' : 'btn-gold';
-    return `<div class="shell"><aside class="sidebar" id="sidebar"><div class="brand"><span class="brand-mark">SF</span>SpineFlow</div><nav class="nav-list">${nav}</nav><div class="side-plan"><small>Plan actual</small><strong>${planLabel}</strong><button class="btn ${planClass} btn-wide" data-premium>${planCta}</button><button class="btn btn-light btn-wide" data-logout style="margin-top:8px;font-size:.8rem;opacity:.7">Cerrar sesión</button></div></aside><main class="main"><header class="topbar"><button class="btn btn-light mobile-menu" data-menu>☰</button><div><strong>${labels[state.view] || 'SpineFlow'}</strong></div><div class="top-actions"><button class="btn btn-light" data-dark title="Cambiar tema">${state.dark?'☀':'☾'}</button><div class="profile-dot" aria-label="Perfil" title="${name}">${initial}</div></div></header><div class="content">${content}</div></main></div>`;
+    return `<div class="shell view-${state.view}"><aside class="sidebar" id="sidebar"><div class="brand"><span class="brand-mark">SF</span>SpineFlow</div><nav class="nav-list">${nav}</nav></aside><main class="main"><header class="topbar"><div class="topbar-brand"><span class="brand-mark">SF</span><strong>${labels[state.view] || 'SpineFlow'}</strong></div><div class="top-actions"><button class="btn btn-light top-share" data-share title="Compartí SpineFlow" aria-label="Compartí SpineFlow">💬<span class="top-share-label"> Compartir</span></button><button class="btn btn-light" data-dark title="Cambiar tema">${state.dark?'☀':'☾'}</button><button class="profile-dot" data-view="account" aria-label="Mi cuenta" title="${name}">${initial}</button></div></header><div class="content">${content}</div></main><nav class="tabbar" aria-label="Menú principal">${tabs}</nav></div>`;
   }
   function bindShell() {
     document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
-    $('[data-menu]')?.addEventListener('click', () => $('#sidebar').classList.toggle('open'));
     $('[data-dark]')?.addEventListener('click', () => { state.dark=!state.dark; store.set('dark',state.dark); document.body.classList.toggle('dark',state.dark); render(); });
-    $('[data-premium]')?.addEventListener('click', premiumModal);
-    $('[data-logout]')?.addEventListener('click', logout);
+    document.querySelectorAll('[data-premium]').forEach(b => b.onclick = premiumModal);
+    document.querySelectorAll('[data-logout]').forEach(b => b.onclick = logout);
+    document.querySelectorAll('[data-share]').forEach(b => b.onclick = openShare);
   }
   function page() {
     switch (state.view) {
-      case 'dashboard': return dashboard(); case 'modules': return modules(); case 'pathology': return pathology();
-      case 'exercise': return exercise(); case 'progress': return progress(); case 'calendar': return calendarPage();
-      case 'favorites': return favorites(); default: return dashboard();
+      case 'dashboard': return dashboard(); case 'zone': return zonePage(); case 'pathology': return pathology();
+      case 'exercise': return exercise(); case 'last': return lastPage(); case 'account': return accountPage();
+      // Nombres viejos (por si algún botón o link los usa todavía)
+      case 'modules': return dashboard(); case 'progress': case 'calendar': return lastPage(); case 'favorites': return accountPage();
+      default: return dashboard();
     }
   }
 
-  /* ── Dashboard ── */
+  /* ══════════════════════════════════════
+     NAVEGACIÓN NUEVA (16/12/2026)
+     Inicio = ¿Dónde te duele? con cuerpo táctil → Zona → Programa → Sesión.
+     Mi última sesión = seguir donde quedó, con Más suave / Más exigente.
+     Mi cuenta = plan, compartir, código del médico, guardados, cerrar sesión.
+  ══════════════════════════════════════ */
+  const ZONES = [
+    { id: 'cuello', label: 'Cuello', color: '#2f7fd0', region: 'cervical', paths: ['cervicalgia_espasmo', 'hernia_cervical', 'occipital', 'desfiladero'] },
+    { id: 'espalda', label: 'Espalda media', color: '#1aa36f', region: 'dorsal', paths: ['dorsalgia', 'espasmo_dorsal', 'escoliosis'] },
+    { id: 'cintura', label: 'Cintura', color: '#d9771a', region: 'lumbar', paths: ['lumbalgia', 'hernia_lumbar', 'facetario', 'core_deportistas', 'postcirugia'] },
+    { id: 'gluteo', label: 'Glúteo e ingle', color: '#b4579c', region: null, paths: ['piramidal', 'sacroileitis', 'pubalgia'] },
+    { id: 'mayores', label: '60 años o más', color: '#0f8b84', region: '+60', paths: ['plus60_fuerza', 'plus60_equilibrio', 'plus60_core', 'plus60_postura'] }
+  ];
+  // Frase simple que ve el paciente (el nombre médico va abajo, más chico)
+  const PLAIN = {
+    cervicalgia_espasmo: 'Tengo el cuello duro o contracturado',
+    hernia_cervical: 'Me duele el cuello y baja al brazo',
+    occipital: 'Me duele la nuca y sube a la cabeza',
+    desfiladero: 'Se me duermen o me pesan los brazos o las manos',
+    dorsalgia: 'Me duele la espalda media',
+    espasmo_dorsal: 'Tengo una contractura entre los omóplatos',
+    escoliosis: 'Tengo escoliosis',
+    lumbalgia: 'Me duele la cintura, sin bajar a la pierna',
+    hernia_lumbar: 'Me baja el dolor por la pierna',
+    facetario: 'Me duele la cintura al echarme para atrás o al estar mucho parado',
+    core_deportistas: 'Hago deporte y quiero fortalecer el core',
+    postcirugia: 'Me operaron de la columna',
+    piramidal: 'Me duele el glúteo y a veces baja por atrás del muslo',
+    sacroileitis: 'Me duele abajo de la cintura, a un costado, sobre el glúteo',
+    pubalgia: 'Me duele la ingle o el pubis al correr o patear',
+    plus60_fuerza: 'Quiero ganar fuerza para el día a día',
+    plus60_equilibrio: 'Quiero mejorar el equilibrio y caminar seguro',
+    plus60_core: 'Quiero fortalecer la zona media',
+    plus60_postura: 'Quiero mejorar la postura'
+  };
+  const REGION_TO_ZONE = { cervical: 'cuello', dorsal: 'espalda', lumbar: 'cintura', '+60': 'mayores' };
+  function zoneList() {
+    const used = new Set();
+    const zones = ZONES.map(z => {
+      const paths = z.paths.filter(id => pathById(id));
+      paths.forEach(id => used.add(id));
+      return Object.assign({}, z, { paths });
+    });
+    // Cualquier programa nuevo que no esté en la lista entra en la zona de su módulo
+    for (const r of state.regions) {
+      for (const p of (r.pathologies || [])) {
+        if (used.has(p.id)) continue;
+        const z = zones.find(x => x.id === REGION_TO_ZONE[r.id]);
+        if (z) { z.paths.push(p.id); used.add(p.id); }
+      }
+    }
+    return zones;
+  }
+  function zoneById(id) { return zoneList().find(z => z.id === id) || null; }
+  function zoneOfPath(pathId) { const z = zoneList().find(x => x.paths.includes(pathId)); return z ? z.id : null; }
+  function regionOfPath(pathId) { const r = state.regions.find(x => (x.pathologies || []).some(p => p.id === pathId)); return r ? r.id : null; }
+  function plainName(pathId) { return PLAIN[pathId] || pathById(pathId)?.title || ''; }
+
+  /* ── Cuál fue su último programa ── */
+  function programOfSession(sessionId) {
+    for (const [pid, prog] of Object.entries(state.programs || {})) {
+      for (const w of (prog.weeks || [])) if ((w.sessions || []).some(s => s.id === sessionId)) return pid;
+    }
+    return null;
+  }
+  function lastProgramId() {
+    const ok = id => id && pathById(id) && state.programs[id];
+    const last = store.get('lastPath', null);
+    if (ok(last)) return last;
+    for (let i = state.completedSessions.length - 1; i >= 0; i--) {
+      const pid = programOfSession(state.completedSessions[i]);
+      if (ok(pid)) return pid;
+    }
+    const trial = (state.trialPathologies || []).find(ok);
+    if (trial) return trial;
+    const opened = store.get('openedPath', null);
+    if (ok(opened)) return opened;
+    return null;
+  }
+  // Al entrar: si ya empezó un programa, va directo a Mi última sesión
+  function homeView() {
+    const started = store.get('lastPath', null) || state.completedSessions.length > 0;
+    return (started && lastProgramId()) ? 'last' : 'dashboard';
+  }
+  // Próxima sesión del programa: la primera sin completar (o la última si terminó)
+  function nextSessionInfo(program) {
+    const weeks = program.weeks || [];
+    for (let wi = 0; wi < weeks.length; wi++) {
+      const ss = weeks[wi].sessions || [];
+      for (let si = 0; si < ss.length; si++) if (!isSessionCompleted(ss[si].id)) return { wi, si, finished: false };
+    }
+    const wi = Math.max(0, weeks.length - 1);
+    return { wi, si: Math.max(0, (weeks[wi]?.sessions || []).length - 1), finished: true };
+  }
+  function sessionAt(program, wi, si) {
+    const w = (program.weeks || [])[wi];
+    if (!w) return null;
+    const s = w.sessions[Math.min(si, w.sessions.length - 1)];
+    return s ? { week: w, session: s } : null;
+  }
+  // Número de sesión dentro de su semana ("Sesión 1 de 3"), más claro que el número corrido
+  function sesLabel(x) { return `Semana ${x.week.number} · Sesión ${x.week.sessions.indexOf(x.session) + 1} de ${x.week.sessions.length}`; }
+  function lastPain(pathId) { const e = (state.painLog || {})[pathId]; return e && e.length ? e[e.length - 1].score : null; }
+  function streakDays() {
+    const daySet = new Set(state.history.map(h => { const d = new Date(h.at); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }));
+    let streak = 0; const today = new Date();
+    for (let i = 0; i < 365; i++) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      if (daySet.has(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`)) streak++;
+      else if (i > 0) break;
+    }
+    return streak;
+  }
+  function whenText(ts) {
+    if (!ts) return '';
+    const d = new Date(ts), now = new Date();
+    const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    if (days <= 0) return 'hoy'; if (days === 1) return 'ayer';
+    return days < 7 ? `hace ${days} días` : d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
+  }
+  function sessionButton(pathId, week, session, label, cls, extra) {
+    const unlocked = isSessionUnlocked(session, week, pathId);
+    return `<button class="btn ${cls}" data-session="${session.id}" data-week="${week.number}" data-path="${pathId}" data-unlocked="${unlocked}"${extra || ''}>${label}${unlocked ? '' : ' 🔒'}</button>`;
+  }
+
+  /* ── Inicio: ¿Dónde te duele? ── */
+  function bodySVG() {
+    const z = id => ZONES.find(x => x.id === id).color;
+    const zone = (id, label, shape) => `<g class="body-zone" data-zone="${id}" role="button" tabindex="0" aria-label="${label}">${shape.replace('/>', ` fill="${z(id)}"/>`)}</g>`;
+    return `<svg class="body-map" viewBox="0 0 230 320" role="group" aria-label="Cuerpo de espalda: tocá dónde te duele">
+      <g fill="#dbe7e5" aria-hidden="true">
+        <circle cx="115" cy="30" r="22"/>
+        <path d="M58 72 Q115 54 172 72 L184 160 L174 232 L56 232 L46 160 Z"/>
+        <path d="M58 74 L28 168 L38 174 L68 104 Z"/><path d="M172 74 L202 168 L192 174 L162 104 Z"/>
+        <path d="M60 232 L70 318 L108 318 L112 234 Z"/><path d="M170 232 L160 318 L122 318 L118 234 Z"/>
+      </g>
+      ${zone('cuello', 'Cuello', '<rect x="96" y="50" width="38" height="28" rx="9"/>')}
+      ${zone('espalda', 'Espalda media', '<rect x="70" y="84" width="90" height="62" rx="14"/>')}
+      ${zone('cintura', 'Cintura', '<rect x="64" y="152" width="102" height="40" rx="14"/>')}
+      ${zone('gluteo', 'Glúteo e ingle', '<rect x="58" y="198" width="114" height="40" rx="16"/>')}
+    </svg>`;
+  }
   function dashboard() {
-    const completed = new Set(state.history.map(h => h.id)).size;
-    const adherence = Math.min(100, Math.round((state.history.filter(h => Date.now()-h.at<7*864e5).length/5)*100));
     const name = state.displayName || state.user?.email?.split('@')[0] || '';
-    return `<div class="page-head"><div><p class="eyebrow">Panel del paciente</p><h1>Hola${name ? ', ' + name : ''}</h1><p>Tu plan está listo. Movete con control y registrá cómo te sentís.</p></div><button class="btn btn-primary" data-open-first>Continuar programa →</button></div>
-      <div class="alert-banner"><h3>⚠ Detené la rutina y pedí ayuda</h3><p>Frená ante dolor u opresión en el pecho, falta de aire intensa o desproporcionada, mareo, sensación de desmayo, confusión, palpitaciones con malestar, debilidad repentina, pérdida de equilibrio o agotamiento extremo.</p><p>Sentate o recostate en un lugar seguro, no continúes la rutina, avisá a un familiar o persona cercana y solicitá asistencia médica de emergencia si los síntomas son intensos o no mejoran rápidamente.</p></div>
-      <div class="grid grid-4"><div class="card metric"><div class="metric-top"><span>Adherencia semanal</span><span>◎</span></div><strong>${adherence}%</strong><span class="trend">Objetivo: 80%</span></div><div class="card metric"><div class="metric-top"><span>Ejercicios realizados</span><span>✓</span></div><strong>${state.history.length}</strong><span class="trend">${completed} diferentes</span></div><div class="card metric"><div class="metric-top"><span>Dolor EVA</span><span>↘</span></div><strong>${state.scores.eva}/10</strong><span class="trend">Registro actual</span></div><div class="card metric"><div class="metric-top"><span>Favoritos</span><span>♡</span></div><strong>${state.favorites.length}</strong><span class="trend">Acceso rápido</span></div></div>
-      <section class="card dashboard-hero"><div class="dashboard-copy"><span class="pill">Sesión recomendada</span><h2>Una secuencia clara, acompañada por Mis profes.</h2><p>Cada ejercicio tiene hasta cinco fases fotográficas propias, indicaciones clínicas, respiración, advertencias y control de tiempo.</p><button class="btn btn-gold" data-open-first>Empezar sesión</button></div><div class="dashboard-photo" role="img" aria-label="Mis profes, guías de SpineFlow"></div></section>
-      <div class="section-title"><h2>Módulos SpineFlow</h2><button class="btn btn-ghost" data-view="modules">Ver todos →</button></div>${moduleGrid()}`;
+    const zones = zoneList().filter(z => z.id !== 'mayores' && z.paths.length);
+    const trialId = (state.trialPathologies || []).find(id => pathById(id));
+    const trialCard = trialId ? `<section class="card home-trial"><div><span class="pill free">Indicado por tu médico</span><h3>${plainName(trialId)}</h3><p class="muted">${pathById(trialId).title}</p></div><button class="btn btn-primary" data-open-path="${trialId}">Abrir mi programa</button></section>` : '';
+    const shortcut = (attr, text) => `<button class="home-short" ${attr}><span>${text}</span><span aria-hidden="true">›</span></button>`;
+    const shorts = [
+      zoneById('mayores')?.paths.length ? shortcut('data-zone="mayores"', 'Tengo 60 años o más') : '',
+      pathById('core_deportistas') ? shortcut('data-open-path="core_deportistas"', 'Soy deportista y me duele la cintura') : '',
+      pathById('postcirugia') ? shortcut('data-open-path="postcirugia"', 'Me operaron de la columna') : '',
+      `<a class="home-short" href="/activar"><span>Mi médico me dio un código</span><span aria-hidden="true">›</span></a>`
+    ].join('');
+    return `<div class="home">
+      <div class="home-head"><p class="eyebrow">Hola${name ? ', ' + name : ''}</p><h1>¿Dónde te duele?</h1><p class="muted">Tocá la zona en el cuerpo (lo ves de espalda) o elegí abajo.</p></div>
+      ${trialCard}
+      <div class="home-grid">
+        <div class="home-body">${bodySVG()}</div>
+        <div class="home-side">
+          <div class="home-zones">${zones.map(z => `<button class="home-zone" data-zone="${z.id}" style="--zc:${z.color}">${z.label}</button>`).join('')}</div>
+          <p class="home-or">O elegí lo que te pasa</p>
+          <div class="home-shorts">${shorts}</div>
+        </div>
+      </div>
+    </div>`;
   }
-  function moduleGrid() {
-    return `<div class="grid grid-3">${state.regions.map((r,i)=>`<article class="card module-card" style="--module-light:${r.light}"><span class="module-number">0${i+1}</span><div class="module-orb">${r.icon}</div><h3>Módulo ${r.label}</h3><p>${r.subtitle} · ${r.pathologies.length} patologías</p><button class="btn btn-light" data-region="${r.id}">Explorar módulo</button></article>`).join('')}</div>`;
+
+  /* ── Zona: opciones en palabras simples ── */
+  function zonePage() {
+    const zone = zoneById(state.currentZone) || zoneList()[0];
+    const free = !state.premium;
+    const cards = zone.paths.map(id => {
+      const p = pathById(id);
+      const trial = (state.trialPathologies || []).includes(id);
+      const badge = state.premium ? '' : (trial ? '<span class="pill free">Indicado por tu médico</span>' : (free ? '<span class="pill">Semana 1 gratis</span>' : ''));
+      return `<button class="zone-option" data-open-path="${id}"><strong>${plainName(id)}</strong><span class="zone-clinical">${p.title}</span>${badge}</button>`;
+    }).join('');
+    return `<button class="btn btn-dark back-button" data-view="dashboard">← Volver al cuerpo</button>
+      <div class="page-head"><div><p class="eyebrow">${zone.id === 'mayores' ? 'Programas para 60 años o más' : 'Zona'}</p><h1>${zone.label}</h1><p>¿Cuál se parece más a lo que sentís?</p></div></div>
+      <div class="zone-list">${cards}</div>`;
   }
-  function modules() {
-    return `<div class="page-head"><div><p class="eyebrow">Arquitectura clínica</p><h1>Elegí tu módulo</h1><p>Cervical, dorsal, lumbar y adultos +60 conservan sus programas y progresiones específicas.</p></div></div>${moduleGrid()}`;
-  }
+
+  /* ── Programa de una patología ── */
   function pathology() {
-    const region = regionById(state.currentRegion) || state.regions[0];
-    if (!state.currentPath) return `<button class="btn btn-dark back-button" data-view="modules">← Volver a módulos</button><div class="page-head"><div><p class="eyebrow">Módulo ${region.label}</p><h1>Seleccioná tu programa</h1><p>${region.subtitle}</p></div></div><div class="grid grid-2">${region.pathologies.map(p=>`<article class="card path-card"><span class="pill">${p.ex.length} ejercicios</span><h3>${p.title}</h3><p>${p.desc}</p><div class="path-meta"><span class="free-badge">Semana 1 gratis · resto Premium</span><button class="btn btn-primary" data-path="${p.id}">Abrir</button></div></article>`).join('')}</div>`;
-    const path = pathById(state.currentPath); if (!path) return modules();
+    if (!state.currentPath || !pathById(state.currentPath)) return zonePage();
+    const region = regionById(state.currentRegion) || regionById(regionOfPath(state.currentPath)) || state.regions[0];
+    const path = pathById(state.currentPath);
     const program = state.programs[state.currentPath];
     if (program) return renderProgram(region, path, program);
-    // Sin programa: modo lista de ejercicios (backwards compat, ej: módulo +60)
-    return `<button class="btn btn-dark back-button" data-back-path>← Volver a patologías</button><div class="page-head"><div><p class="eyebrow">Módulo ${region.label}</p><h1>${path.title}</h1><p>${path.desc}. Los dos primeros ejercicios son de acceso gratuito.</p></div></div><div class="exercise-list">${path.ex.map((id,i)=>exerciseRow(id,i,path)).join('')}</div>`;
+    // Sin programa: modo lista de ejercicios (compatibilidad)
+    return `${backToZone()}<div class="page-head"><div><p class="eyebrow">${plainName(path.id)}</p><h1>${path.title}</h1><p>${path.desc}. Los dos primeros ejercicios son de acceso gratuito.</p></div></div><div class="exercise-list">${path.ex.map((id,i)=>exerciseRow(id,i,path)).join('')}</div>`;
   }
-  function isSessionUnlocked(session, week) {
-    // Semana 1 completa gratis, resto Premium (a menos que tenga trial o suscripción)
+  function backToZone() {
+    const zone = zoneById(zoneOfPath(state.currentPath));
+    return `<button class="btn btn-dark back-button" data-back-zone="${zone ? zone.id : ''}">← ${zone ? zone.label : 'Volver'}</button>`;
+  }
+  function isSessionUnlocked(session, week, pathId) {
+    // Semana 1 completa gratis, resto Premium (a menos que tenga código del médico o suscripción)
     if (week.number === 1) return true;
     if (state.premium) return true;
-    if (state.trialPathologies.includes(state.currentPath)) return true;
+    if (state.trialPathologies.includes(pathId || state.currentPath)) return true;
     return false;
   }
   function isSessionCompleted(sessionId) {
@@ -446,24 +746,26 @@
   function renderProgram(region, path, program) {
     const totalSessions = program.weeks.reduce((n,w)=>n+w.sessions.length, 0);
     const doneCount = program.weeks.reduce((n,w)=>n+w.sessions.filter(s=>isSessionCompleted(s.id)).length, 0);
-    const pct = Math.round((doneCount/totalSessions)*100);
-    const evaChart = evaChartSVG(state.currentPath);
+    const pos = nextSessionInfo(program);
+    const next = sessionAt(program, pos.wi, pos.si);
+    const todayCard = next ? `<section class="card today-card"><span class="today-kicker">${pos.finished ? 'Terminaste el programa. Podés repetir' : 'Hoy te toca'}</span><strong class="today-title">${sesLabel(next)} · ${next.session.duration_min} min</strong><span class="today-sub">${next.session.title}</span>${sessionButton(path.id, next.week, next.session, pos.finished ? 'Repetir sesión' : 'Empezar sesión', 'btn-light today-btn')}<span class="today-count">Llevás ${doneCount} de ${totalSessions} sesiones</span></section>` : '';
     const weeksHtml = program.weeks.map((w,wi) => {
       const prevDone = wi === 0 || weekCompleted(program.weeks[wi-1]);
       const sessionsHtml = w.sessions.map(s => {
         const unlocked = isSessionUnlocked(s, w);
         const done = isSessionCompleted(s.id);
-        const badge = done ? '<span class="pill free">✓ Completada</span>' : (unlocked ? '<span class="pill free">Disponible</span>' : '<span class="pill pill-premium">Premium</span>');
+        const badge = done ? '<span class="pill free">✓ Hecha</span>' : (unlocked ? '' : '<span class="pill pill-premium">Premium</span>');
         const btnClass = unlocked ? 'btn-primary' : 'btn-light';
         const btnText = done ? 'Volver a hacer' : (unlocked ? 'Comenzar' : 'Ver Premium');
-        return `<article class="exercise-row"><div style="width:44px;height:44px;border-radius:50%;background:var(--teal,#0f8b84);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;flex-shrink:0">${s.number}</div><div style="flex:1"><div class="exercise-tags">${badge}<span class="pill">${s.duration_min} min</span><span class="pill">${s.exercises.length} ejercicios</span></div><h3 style="margin:6px 0 2px">${s.title}</h3></div><div class="exercise-status"><button class="btn ${btnClass}" data-session="${s.id}" data-week="${w.number}" data-unlocked="${unlocked}" data-warn="${!prevDone && wi>0}">${btnText}</button></div></article>`;
+        return `<article class="exercise-row"><div class="session-num">${s.number}</div><div style="flex:1"><div class="exercise-tags">${badge}<span class="pill">${s.duration_min} min</span><span class="pill">${s.exercises.length} ejercicios</span></div><h3 style="margin:6px 0 2px">${s.title}</h3></div><div class="exercise-status"><button class="btn ${btnClass}" data-session="${s.id}" data-week="${w.number}" data-unlocked="${unlocked}" data-warn="${!prevDone && wi>0}">${btnText}</button></div></article>`;
       }).join('');
-      return `<section class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><span class="pill">Semana ${w.number} · ${w.title}</span><h2 style="margin:8px 0 4px">${w.goal}</h2><p class="muted" style="margin:0">${w.dose}</p></div>${weekCompleted(w)?'<span class="pill free">✓ Semana completada</span>':''}</div>${w.note?`<div class="info-box" style="margin-top:12px"><p style="margin:0"><strong>Nota:</strong> ${w.note}</p></div>`:''}<div class="exercise-list" style="margin-top:14px">${sessionsHtml}</div>${w.pacing?`<p class="muted" style="margin-top:14px;font-size:.85rem;font-style:italic">${w.pacing}</p>`:''}</section>`;
+      const doneW = w.sessions.filter(s => isSessionCompleted(s.id)).length;
+      const status = weekCompleted(w) ? '✓ Hecha' : (isSessionUnlocked(w.sessions[0], w) ? `${doneW} de ${w.sessions.length}` : 'Premium');
+      return `<details class="card week-card"${wi === pos.wi ? ' open' : ''}><summary><span><strong>Semana ${w.number} · ${w.title}</strong><span class="muted week-goal">${w.goal}</span></span><span class="week-status">${status}</span></summary><p class="muted" style="margin:10px 0 0">${w.dose}</p>${w.note?`<div class="info-box" style="margin-top:12px"><p style="margin:0"><strong>Nota:</strong> ${w.note}</p></div>`:''}<div class="exercise-list" style="margin-top:14px">${sessionsHtml}</div>${w.pacing?`<p class="muted" style="margin-top:14px;font-size:.85rem;font-style:italic">${w.pacing}</p>`:''}</details>`;
     }).join('');
-    return `<button class="btn btn-dark back-button" data-back-path>← Volver a patologías</button>
-      <div class="page-head"><div><p class="eyebrow">Módulo ${region.label}</p><h1>${path.title}</h1><p>${program.intro}</p></div></div>
-      <div class="card" style="margin-bottom:20px;background:linear-gradient(135deg,#0f8b84,#0d7772);color:#fff;padding:20px 24px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px"><div style="min-width:0;flex:1"><p style="opacity:.85;font-size:.85rem;margin:0;line-height:1.2">Tu progreso</p><div style="margin:6px 0 0;color:#fff;font-size:1.4rem;line-height:1.2;font-family:var(--serif);font-weight:560">${doneCount} de ${totalSessions} sesiones</div></div><div style="min-width:140px;flex-shrink:0"><div style="height:8px;background:rgba(255,255,255,.25);border-radius:10px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#fff;transition:width .3s"></div></div><p style="margin:6px 0 0;font-size:.8rem;opacity:.9;text-align:right">${pct}%</p></div></div></div>
-      ${evaChart}${weeksHtml}`;
+    return `${backToZone()}
+      <div class="page-head"><div><p class="eyebrow">${plainName(path.id)}</p><h1>${path.title}</h1><p>${program.intro}</p></div></div>
+      ${todayCard}${weeksHtml}`;
   }
   /* Miniatura: usa la 1ª fase del loop si existe; si no, la lámina suelta. */
   function thumbFor(id) {
@@ -505,7 +807,7 @@
     return ['Empezá así', 'Después', 'Al final'];
   }
   function exercise() {
-    const ex=state.exercises[state.currentExercise]; if(!ex) return modules();
+    const ex=state.exercises[state.currentExercise]; if(!ex) return dashboard();
     const fav=state.favorites.includes(state.currentExercise);
     const seqNode = state.sequences[state.currentExercise];
     const isPendingImage = seqNode && seqNode.status === 'pending_image';
@@ -543,140 +845,78 @@
   }
   function muscleChips(text) { return text.split(/,|—|\(|\)/).map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>`<span class="muscle-chip">${x}</span>`).join(''); }
 
-  function progress() {
-    /* ── Métricas base ── */
-    const now = Date.now();
-    const week7 = 7 * 864e5;
-    const weekExercises = state.history.filter(h => now - h.at < week7).length;
-    const adherence = Math.min(100, Math.round((weekExercises / 5) * 100));
-    const totalExercises = state.history.length;
-    const uniqueExercises = new Set(state.history.map(h => h.id)).size;
-    const totalSessions = state.completedSessions.length;
-
-    /* ── Racha de días consecutivos ── */
-    const daySet = new Set(state.history.map(h => {
-      const d = new Date(h.at); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-    }));
-    let streak = 0;
-    const today = new Date();
-    for (let i = 0; i < 365; i++) {
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-      if (daySet.has(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`)) streak++;
-      else if (i > 0) break; // el día 0 (hoy) puede no tener aún
+  /* ── Mi última sesión ── */
+  function lastPage() {
+    const pid = lastProgramId();
+    if (!pid) return `<div class="page-head"><div><p class="eyebrow">Mi última sesión</p><h1>Todavía no empezaste</h1><p>Elegí dónde te duele y arrancá con la primera sesión. Después, cada vez que entres, vas a seguir desde acá.</p></div></div><button class="btn btn-primary" data-view="dashboard">Elegir dónde me duele</button>`;
+    const path = pathById(pid), program = state.programs[pid];
+    const pos = nextSessionInfo(program);
+    const next = sessionAt(program, pos.wi, pos.si);
+    if (!next) return dashboard();
+    const easier = pos.wi > 0 ? sessionAt(program, pos.wi - 1, pos.si) : null;
+    const harder = pos.wi < program.weeks.length - 1 ? sessionAt(program, pos.wi + 1, pos.si) : null;
+    const pain = lastPain(pid);
+    const tooMuchPain = pain !== null && pain >= 7;
+    const lastAt = state.history.length ? Math.max(...state.history.map(h => h.at)) : null;
+    const meta = [whenText(lastAt) ? 'Último ejercicio: ' + whenText(lastAt) : '', pain !== null ? `dolor ${pain} la última vez` : ''].filter(Boolean).join(' · ');
+    const choice = (s, title, cls) => `<div class="level-box ${cls}"><strong>${title}</strong><span class="muted">${sesLabel(s)} · ${s.week.title}</span>${sessionButton(pid, s.week, s.session, 'Hacer esta', 'btn-light')}</div>`;
+    let levels = '';
+    if (easier || harder) {
+      const easierHtml = easier ? choice(easier, 'Más suave', 'level-easy') : '';
+      let harderHtml = '';
+      if (harder) harderHtml = tooMuchPain
+        ? `<div class="level-box level-hard level-off"><strong>Más exigente</strong><span class="muted">La última vez marcaste dolor ${pain}. Con 7 o más, mejor no subir hasta que baje.</span></div>`
+        : choice(harder, 'Más exigente', 'level-hard');
+      levels = `<p class="level-q">¿Te quedó liviano o te costó?</p><div class="level-grid">${easierHtml}${harderHtml}</div>`;
     }
+    const entries = (state.painLog || {})[pid] || [];
+    const painLine = entries.length >= 2 ? `Tu dolor en este programa: empezaste en <strong>${entries[0].score}</strong> y la última vez marcaste <strong>${entries[entries.length - 1].score}</strong>.` : '';
+    const streak = streakDays();
+    return `<div class="page-head"><div><p class="eyebrow">Mi última sesión</p><h1>${plainName(pid)}</h1><p>${path.title}${meta ? ' · ' + meta : ''}</p></div></div>
+      <section class="card today-card"><span class="today-kicker">${pos.finished ? 'Terminaste el programa. Podés repetir' : 'Seguí con lo que venías'}</span><strong class="today-title">${sesLabel(next)} · ${next.session.duration_min} min</strong><span class="today-sub">${next.session.title}</span>${sessionButton(pid, next.week, next.session, pos.finished ? 'Repetir' : 'Continuar', 'btn-light today-btn')}</section>
+      ${levels}
+      <section class="card last-summary"><p><strong>${state.completedSessions.length}</strong> sesión${state.completedSessions.length === 1 ? '' : 'es'} hecha${state.completedSessions.length === 1 ? '' : 's'} · <strong>${streak}</strong> día${streak === 1 ? '' : 's'} seguido${streak === 1 ? '' : 's'}</p>${painLine ? `<p>${painLine}</p>` : ''}</section>
+      <div class="last-links"><button class="btn btn-ghost" data-open-path="${pid}">Ver todo el programa</button><button class="btn btn-ghost" data-view="dashboard">Elegir otra zona</button></div>`;
+  }
 
-    /* ── Gráfico EVA (todas las patologías juntas) ── */
-    let evaSection = '';
-    const allEva = [];
-    Object.entries(state.painLog || {}).forEach(([pid, entries]) => {
-      entries.forEach(e => allEva.push(e));
-    });
-    allEva.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-    if (allEva.length >= 2) {
-      const w = 280, h = 100, pad = 24;
-      const n = Math.min(allEva.length, 30);
-      const recent = allEva.slice(-n);
-      const xStep = (w - pad * 2) / (n - 1);
-      const points = recent.map((e, i) => ({
-        x: pad + i * xStep,
-        y: pad + (1 - e.score / 10) * (h - pad * 2)
-      }));
-      const polyline = points.map(p => p.x + ',' + p.y).join(' ');
-      const area = pad + ',' + (h - pad) + ' ' + polyline + ' ' + points[points.length-1].x + ',' + (h - pad);
-      const first = recent[0].score, last = recent[recent.length - 1].score;
-      const diff = first - last;
-      const trend = diff > 0 ? '\u2193 ' + diff + ' puntos desde tu primer registro' : diff < 0 ? '\u2191 ' + Math.abs(diff) + ' puntos desde tu primer registro' : 'Sin cambio';
-      const color = diff > 0 ? '#087f79' : diff < 0 ? '#a24b2a' : '#5c7176';
-      evaSection = `<section class="card" style="margin-bottom:20px">
-        <h3 style="margin:0 0 4px">Evolución del dolor</h3>
-        <p class="muted" style="margin:0 0 14px">${allEva.length} registros</p>
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:400px;display:block">
-          <polygon points="${area}" fill="${color}" opacity=".1"/>
-          <polyline points="${polyline}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          ${points.map(p => '<circle cx="'+p.x+'" cy="'+p.y+'" r="3.5" fill="'+color+'"/>').join('')}
-          <text x="${pad}" y="14" font-size="10" fill="#5c7176">10</text>
-          <text x="${pad}" y="${h - 6}" font-size="10" fill="#5c7176">0</text>
-        </svg>
-        <p style="margin:10px 0 0;font-size:.9rem;font-weight:600;color:${color}">${trend}</p>
-      </section>`;
-    } else {
-      evaSection = `<section class="card" style="margin-bottom:20px">
-        <h3 style="margin:0 0 4px">Evolución del dolor</h3>
-        <p class="muted" style="margin:0">Completá al menos 2 sesiones para ver tu gráfico de dolor.</p>
-      </section>`;
-    }
-
-    /* ── Sesiones completadas por programa ── */
-    let sessionsSection = '';
-    if (totalSessions > 0) {
-      const byProgram = {};
-      state.completedSessions.forEach(sid => {
-        for (const [pid, prog] of Object.entries(state.programs)) {
-          for (const w of prog.weeks) {
-            const s = w.sessions.find(x => x.id === sid);
-            if (s) { if (!byProgram[pid]) byProgram[pid] = { name: prog.name || pathById(pid)?.title || pid, done: 0, total: 0 }; byProgram[pid].done++; }
-          }
-        }
-      });
-      for (const [pid, prog] of Object.entries(state.programs)) {
-        if (!byProgram[pid]) continue;
-        byProgram[pid].total = prog.weeks.reduce((n, w) => n + w.sessions.length, 0);
-      }
-      const progCards = Object.entries(byProgram).map(([pid, p]) => {
-        const pct = Math.round((p.done / p.total) * 100);
-        return `<div class="card" style="padding:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <strong style="font-size:.9rem">${p.name}</strong>
-            <span class="pill">${p.done}/${p.total}</span>
-          </div>
-          <div style="height:8px;background:#e6efed;border-radius:10px;overflow:hidden">
-            <div style="height:100%;width:${pct}%;background:var(--teal,#0f8b84);transition:width .3s"></div>
-          </div>
-          <p class="muted" style="margin:6px 0 0;font-size:.8rem">${pct}% completado</p>
-        </div>`;
-      }).join('');
-      sessionsSection = `<div class="section-title" style="margin-top:24px"><h2>Programas activos</h2></div><div class="grid grid-2">${progCards}</div>`;
-    }
-
-    /* ── Scores manuales (EVA/ODI/NDI) ── */
-    const scoresSection = `<div class="section-title" style="margin-top:24px"><h2>Escalas clínicas</h2></div>
-      <div class="grid grid-3">
-        <div class="card score-card"><h3>Dolor EVA</h3><p class="muted">0 sin dolor · 10 máximo</p><div class="range-row"><input type="range" min="0" max="10" value="${state.scores.eva}" data-score="eva"><span class="range-value">${state.scores.eva}</span></div></div>
-        <div class="card score-card"><h3>ODI</h3><p class="muted">Discapacidad lumbar</p><div class="range-row"><input type="range" min="0" max="100" value="${state.scores.odi}" data-score="odi"><span class="range-value">${state.scores.odi}%</span></div></div>
-        <div class="card score-card"><h3>NDI</h3><p class="muted">Discapacidad cervical</p><div class="range-row"><input type="range" min="0" max="100" value="${state.scores.ndi}" data-score="ndi"><span class="range-value">${state.scores.ndi}%</span></div></div>
-      </div>`;
-
-    return `<div class="page-head"><div><p class="eyebrow">Tu recorrido</p><h1>Mi progreso</h1><p>Todo tu avance en un solo lugar: ejercicios, sesiones, dolor y constancia.</p></div></div>
-      <div class="grid grid-4">
-        <div class="card metric"><div class="metric-top"><span>Racha</span><span>🔥</span></div><strong>${streak} día${streak !== 1 ? 's' : ''}</strong><span class="trend">${streak >= 7 ? '¡Gran constancia!' : streak >= 3 ? 'Vas bien, seguí así' : 'Cada día suma'}</span></div>
-        <div class="card metric"><div class="metric-top"><span>Sesiones</span><span>✓</span></div><strong>${totalSessions}</strong><span class="trend">completadas</span></div>
-        <div class="card metric"><div class="metric-top"><span>Ejercicios</span><span>↗</span></div><strong>${totalExercises}</strong><span class="trend">${uniqueExercises} diferentes</span></div>
-        <div class="card metric"><div class="metric-top"><span>Adherencia 7d</span><span>◎</span></div><strong>${adherence}%</strong><div style="height:6px;background:#e6efed;border-radius:10px;overflow:hidden;margin-top:6px"><div style="height:100%;width:${adherence}%;background:var(--teal)"></div></div></div>
+  /* ── Mi cuenta ── */
+  function accountPage() {
+    const name = state.displayName || state.user?.email?.split('@')[0] || '';
+    const hasTrial = state.trialPathologies.length > 0;
+    const planLabel = state.premium ? 'Premium activo' : (hasTrial ? 'Acceso indicado por tu médico' : 'Plan gratuito');
+    const planCta = state.premium ? 'Ver mi plan' : 'Ver Premium';
+    const favs = state.favorites.length
+      ? `<div class="exercise-list">${state.favorites.map(id=>{const ctx=contextForExercise(id);return exerciseRow(id,ctx.index,ctx.path)}).join('')}</div>`
+      : '<p class="muted">Todavía no guardaste ejercicios. Tocá ♡ en un ejercicio para tenerlo acá.</p>';
+    return `<div class="page-head"><div><p class="eyebrow">Mi cuenta</p><h1>${name || 'Tu cuenta'}</h1><p>${state.user?.email || ''}</p></div></div>
+      <div class="grid grid-2">
+        <section class="card account-card"><small class="muted">Plan actual</small><h3>${planLabel}</h3><button class="btn ${state.premium ? 'btn-light' : 'btn-gold'}" data-premium>${planCta}</button></section>
+        <section class="card account-card"><h3>¿Te dieron un código?</h3><p class="muted">Si tu médico te dio un código SF, cargalo acá para abrir tu programa.</p><a class="btn btn-light" href="/activar">Cargar código</a></section>
+        <section class="card account-card"><h3>¿Conocés a alguien con dolor de columna?</h3><p class="muted">Pasale SpineFlow por WhatsApp. Puede empezar gratis.</p><button class="btn btn-whatsapp" data-share>💬 Compartí SpineFlow</button></section>
+        <section class="card account-card"><h3>Sesión</h3><p class="muted">Salir de SpineFlow en este dispositivo.</p><button class="btn btn-light" data-logout>Cerrar sesión</button></section>
       </div>
-      ${evaSection}${sessionsSection}${scoresSection}`;
-  }
-  function calendarPage() {
-    const doneDays=new Set(state.history.map(h=>new Date(h.at).getDate())); const now=new Date(); const y=now.getFullYear(),m=now.getMonth(), days=new Date(y,m+1,0).getDate(), first=(new Date(y,m,1).getDay()+6)%7;
-    const cells=Array(first).fill('<span></span>').concat(Array.from({length:days},(_,i)=>`<span class="day ${doneDays.has(i+1)?'done':''} ${i+1===now.getDate()?'today':''}">${i+1}</span>`));
-    return `<div class="page-head"><div><p class="eyebrow">Planificación</p><h1>Calendario</h1><p>Los días verdes contienen actividad completada.</p></div></div><section class="card calendar"><div class="section-title"><h2>${now.toLocaleDateString('es-AR',{month:'long',year:'numeric'})}</h2><span class="pill">${doneDays.size} días activos</span></div><div class="calendar-grid">${['L','M','X','J','V','S','D'].map(d=>`<span class="day head">${d}</span>`).join('')}${cells.join('')}</div></section>`;
-  }
-  function favorites() {
-    if(!state.favorites.length) return `<div class="page-head"><div><p class="eyebrow">Acceso rápido</p><h1>Favoritos</h1><p>Todavía no guardaste ejercicios.</p></div></div><button class="btn btn-primary" data-view="modules">Explorar módulos</button>`;
-    return `<div class="page-head"><div><p class="eyebrow">Acceso rápido</p><h1>Favoritos</h1><p>Tus ejercicios guardados.</p></div></div><div class="exercise-list">${state.favorites.map(id=>{const ctx=contextForExercise(id);return exerciseRow(id,ctx.index,ctx.path)}).join('')}</div>`;
+      <div class="section-title" style="margin-top:24px"><h2>Mis ejercicios guardados</h2></div>${favs}`;
   }
 
   /* ══════════════════════════════════════
      BIND PAGE EVENTS
   ══════════════════════════════════════ */
   function bindPage() {
-    document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>go('pathology',{currentRegion:b.dataset.region,currentPath:null}));
-    document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{state.currentPath=b.dataset.path;render()});
-    $('[data-back-path]')?.addEventListener('click',()=>{state.currentPath=null;render()});
+    // Cuerpo y botones de zona (el cuerpo también se usa con teclado: Enter o espacio)
+    document.querySelectorAll('[data-zone]').forEach(b=>{
+      const open=()=>go('zone',{currentZone:b.dataset.zone,currentPath:null});
+      b.onclick=open;
+      if(b.tagName.toLowerCase()==='g') b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+    });
+    document.querySelectorAll('[data-open-path]').forEach(b=>b.onclick=()=>openPath(b.dataset.openPath));
+    document.querySelectorAll('[data-back-zone]').forEach(b=>b.onclick=()=>{const z=b.dataset.backZone; if(z) go('zone',{currentZone:z,currentPath:null}); else go('dashboard');});
     document.querySelectorAll('[data-exercise]').forEach(b=>b.onclick=()=>{ if(b.dataset.locked==='true') return premiumModal(); const id=b.dataset.exercise,ctx=contextForExercise(id); go('exercise',{currentExercise:id,currentRegion:state.currentRegion||ctx.region.id,currentPath:state.currentPath||ctx.path.id,phase:0,seconds:30}); });
     document.querySelectorAll('[data-session]').forEach(b=>b.onclick=()=>{
       if(b.dataset.unlocked==='false') return premiumModal();
       const sessionId = b.dataset.session;
       const weekNum = parseInt(b.dataset.week);
+      // Desde Mi última sesión el botón trae su programa (data-path)
+      if (b.dataset.path) { state.currentPath = b.dataset.path; state.currentRegion = regionOfPath(b.dataset.path); state.currentZone = zoneOfPath(b.dataset.path); }
       const program = state.programs[state.currentPath];
       const week = program?.weeks.find(w => w.number === weekNum);
       const session = week?.sessions.find(s => s.id === sessionId);
@@ -685,15 +925,6 @@
         if (!confirm('Recomendamos completar la semana anterior antes de esta. ¿Querés continuar igual?')) return;
       }
       startSession(session, week);
-    });
-    document.querySelectorAll('[data-open-first]').forEach(b=>b.onclick=()=>{
-      let pathId=null;
-      if(state.trialPathologies.length>0) pathId=state.trialPathologies[0];
-      if(!pathId){const z=store.get('onboardingZone',null);if(z&&ONBOARDING_DEFAULTS[z])pathId=ONBOARDING_DEFAULTS[z];}
-      if(!pathId) pathId=state.regions[0]?.pathologies[0]?.id;
-      let regionId=null;
-      for(const r of state.regions){if(r.pathologies.some(p=>p.id===pathId)){regionId=r.id;break;}}
-      if(regionId&&pathId){go('pathology',{currentRegion:regionId,currentPath:pathId});}else{go('modules');}
     });
     $('[data-exercise-back]')?.addEventListener('click',()=>{ if(state.sessionQueue.length){state.sessionQueue=[];state.sessionIndex=0;state.currentSession=null;} go('pathology'); });
     $('[data-play]')?.addEventListener('click',toggleLoop); $('[data-voice]')?.addEventListener('click',toggleVoice); $('[data-complete]')?.addEventListener('click',completeExercise); $('[data-favorite]')?.addEventListener('click',toggleFavorite);
@@ -707,7 +938,13 @@
       state.scoreTimer=setTimeout(()=>saveProfile({scores:state.scores}),1000);
     });
   }
+  function openPath(pathId) {
+    if (!pathById(pathId)) return go('dashboard');
+    store.set('openedPath', pathId);
+    go('pathology', { currentPath: pathId, currentRegion: regionOfPath(pathId), currentZone: zoneOfPath(pathId) });
+  }
   function startSession(session, week) {
+    if (state.currentPath) store.set('lastPath', state.currentPath);
     state.sessionQueue = session.exercises.slice();
     state.sessionIndex = 0;
     state.currentSession = session;
@@ -731,6 +968,9 @@
       + '<input type="range" min="0" max="10" value="5" class="eva-slider" id="evaSlider">'
       + '<div class="eva-value" id="evaValue"><span class="eva-number">5</span><span class="eva-label">/10</span></div>'
       + '</div>'
+      + '<div class="eva-safety"><strong>\u26a0 Deten\u00e9 la rutina y ped\u00ed ayuda</strong>'
+      + '<p>Fren\u00e1 ante dolor u opresi\u00f3n en el pecho, falta de aire intensa o desproporcionada, mareo, sensaci\u00f3n de desmayo, confusi\u00f3n, palpitaciones con malestar, debilidad repentina, p\u00e9rdida de equilibrio o agotamiento extremo.</p>'
+      + '<p>Sentate o recostate en un lugar seguro, no contin\u00faes la rutina, avis\u00e1 a un familiar o persona cercana y solicit\u00e1 asistencia m\u00e9dica de emergencia si los s\u00edntomas son intensos o no mejoran r\u00e1pidamente.</p></div>'
       + '<div class="modal-actions">'
       + '<button class="btn btn-primary" id="evaConfirm">Guardar dolor y empezar</button>'
       + '<button class="btn btn-light" id="evaSkip">Empezar sin registrar</button>'
@@ -761,135 +1001,6 @@
         state.painLog[e.pathology_id].push(e);
       });
     } catch { state.painLog = {}; }
-  }
-
-  /* ══════ ONBOARDING DE 3 PREGUNTAS ══════ */
-  function showOnboarding() {
-    let step = 1, chosenZone = '', chosenDuration = '', evaScore = 5;
-
-    const layer = document.createElement('div');
-    layer.className = 'modal-layer';
-    layer.style.cssText = 'z-index:9999;background:rgba(11,20,24,.92)';
-
-    function renderStep() {
-      if (step === 1) {
-        const zones = state.regions.map(r =>
-          `<button class="onb-zone" data-zone="${r.id}" style="--zone-color:${r.light || '#0f8b84'}">
-            <span class="onb-zone-icon">${r.icon}</span>
-            <span class="onb-zone-label">${r.id === '+60' ? 'Adultos +60' : r.label}</span>
-            <span class="onb-zone-sub">${r.pathologies.length} programas</span>
-          </button>`
-        ).join('');
-        layer.innerHTML = `<div class="onb-card">
-          <div class="onb-step-dots"><span class="onb-dot act"></span><span class="onb-dot"></span><span class="onb-dot"></span></div>
-          <p class="onb-eyebrow">Paso 1 de 3</p>
-          <h2 class="onb-title">¿Dónde te duele?</h2>
-          <p class="onb-sub">Elegí la zona principal de tu molestia.</p>
-          <div class="onb-zones">${zones}</div>
-        </div>`;
-        layer.querySelectorAll('[data-zone]').forEach(b => b.onclick = () => {
-          chosenZone = b.dataset.zone;
-          step = 2;
-          renderStep();
-        });
-      } else if (step === 2) {
-        const options = [
-          { val: 'lt1m', label: 'Menos de 1 mes', icon: '⚡' },
-          { val: '1to6m', label: '1 a 6 meses', icon: '📆' },
-          { val: 'gt6m', label: 'Más de 6 meses', icon: '🕐' }
-        ];
-        layer.innerHTML = `<div class="onb-card">
-          <div class="onb-step-dots"><span class="onb-dot done"></span><span class="onb-dot act"></span><span class="onb-dot"></span></div>
-          <p class="onb-eyebrow">Paso 2 de 3</p>
-          <h2 class="onb-title">¿Hace cuánto te duele?</h2>
-          <p class="onb-sub">Esto nos ayuda a ajustar tu programa a futuro.</p>
-          <div class="onb-options">${options.map(o =>
-            `<button class="onb-option" data-dur="${o.val}"><span class="onb-opt-icon">${o.icon}</span>${o.label}</button>`
-          ).join('')}</div>
-          <button class="btn btn-ghost onb-back" data-back>← Volver</button>
-        </div>`;
-        layer.querySelectorAll('[data-dur]').forEach(b => b.onclick = () => {
-          chosenDuration = b.dataset.dur;
-          step = 3;
-          renderStep();
-        });
-        layer.querySelector('[data-back]').onclick = () => { step = 1; renderStep(); };
-      } else if (step === 3) {
-        layer.innerHTML = `<div class="onb-card">
-          <div class="onb-step-dots"><span class="onb-dot done"></span><span class="onb-dot done"></span><span class="onb-dot act"></span></div>
-          <p class="onb-eyebrow">Paso 3 de 3</p>
-          <h2 class="onb-title">¿Cuánto te duele ahora?</h2>
-          <p class="onb-sub">Deslizá para marcar tu dolor actual. Esto queda registrado para medir tu progreso.</p>
-          <div class="eva-scale">
-            <div class="eva-labels"><span>😊 Sin dolor</span><span>😣 Máximo dolor</span></div>
-            <input type="range" min="0" max="10" value="5" class="eva-slider" id="onbEva">
-            <div class="eva-value" id="onbEvaVal"><span class="eva-number">5</span><span class="eva-label">/10</span></div>
-          </div>
-          <button class="btn btn-primary btn-wide onb-finish" id="onbDone" style="margin-top:20px">Ver mi programa →</button>
-          <button class="btn btn-ghost onb-back" data-back>← Volver</button>
-        </div>`;
-        const slider = layer.querySelector('#onbEva');
-        const numEl = layer.querySelector('.eva-number');
-        slider.oninput = () => { evaScore = Number(slider.value); numEl.textContent = evaScore; };
-        layer.querySelector('#onbDone').onclick = async () => {
-          /* Guardar onboarding data */
-          store.set('onboardingDone', true);
-          store.set('onboardingZone', chosenZone);
-          store.set('onboardingDuration', chosenDuration);
-
-          /* Guardar EVA inicial en pain_log */
-          const defaultPath = ONBOARDING_DEFAULTS[chosenZone] || '';
-          if (state.user && defaultPath) {
-            try { await sb.from('pain_log').insert({ user_id: state.user.id, pathology_id: defaultPath, score: evaScore }); } catch {}
-            if (!state.painLog[defaultPath]) state.painLog[defaultPath] = [];
-            state.painLog[defaultPath].push({ score: evaScore, created_at: new Date().toISOString() });
-          }
-
-          /* Guardar en profiles para futuras sesiones */
-          if (state.user) {
-            try { await saveProfile({ onboarding_zone: chosenZone, onboarding_duration: chosenDuration }); } catch {}
-          }
-
-          layer.remove();
-
-          /* Navegar al programa asignado */
-          go('pathology', { currentRegion: chosenZone, currentPath: defaultPath });
-          toast('¡Listo! Si no es tu problema, podés cambiar de programa desde los módulos.');
-        };
-        layer.querySelector('[data-back]').onclick = () => { step = 2; renderStep(); };
-      }
-    }
-
-    renderStep();
-    document.body.append(layer);
-  }
-
-  function evaChartSVG(pathId) {
-    const entries = (state.painLog || {})[pathId];
-    if (!entries || entries.length < 2) return '';
-    const w = 280, h = 100, pad = 24;
-    const n = Math.min(entries.length, 30);
-    const recent = entries.slice(-n);
-    const xStep = (w - pad * 2) / (n - 1);
-    const points = recent.map((e, i) => ({
-      x: pad + i * xStep,
-      y: pad + (1 - e.score / 10) * (h - pad * 2)
-    }));
-    const polyline = points.map(p => p.x + ',' + p.y).join(' ');
-    const area = pad + ',' + (h - pad) + ' ' + polyline + ' ' + points[points.length-1].x + ',' + (h - pad);
-    const first = recent[0].score, last = recent[recent.length - 1].score;
-    const diff = first - last;
-    const trend = diff > 0 ? '\u2193 ' + diff + ' puntos' : diff < 0 ? '\u2191 ' + Math.abs(diff) + ' puntos' : 'Sin cambio';
-    const color = diff > 0 ? '#087f79' : diff < 0 ? '#a24b2a' : '#5c7176';
-    return '<div class="eva-chart-wrap"><h4 class="eva-chart-title">Evoluci\u00f3n del dolor</h4>'
-      + '<svg viewBox="0 0 ' + w + ' ' + h + '" class="eva-chart">'
-      + '<polygon points="' + area + '" fill="' + color + '" opacity=".1"/>'
-      + '<polyline points="' + polyline + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
-      + points.map(p => '<circle cx="' + p.x + '" cy="' + p.y + '" r="3.5" fill="' + color + '"/>').join('')
-      + '<text x="' + pad + '" y="14" font-size="10" fill="#5c7176">10</text>'
-      + '<text x="' + pad + '" y="' + (h - 6) + '" font-size="10" fill="#5c7176">0</text>'
-      + '</svg>'
-      + '<p class="eva-trend" style="color:' + color + '">' + trend + ' desde tu primer registro</p></div>';
   }
 
   /* ══════════════════════════════════════
@@ -1133,8 +1244,9 @@
           if (state.user) { try { await saveProfile({ completed_sessions: state.completedSessions }); } catch {} }
         }
         state.sessionQueue = []; state.sessionIndex = 0; state.currentSession = null; state.currentWeek = null;
-        showSessionModal('✅ ¡Sesión completada!', 'Buen trabajo. Descansá y volvé mañana para la próxima.', [
-          {text: 'Volver al programa', primary: true, action: () => go('pathology')}
+        showSessionModal('✅ ¡Sesión completada!', 'Buen trabajo. Descansá y volvé mañana para la próxima.<br><br>¿Conocés a alguien con el mismo problema? Pasale SpineFlow: puede empezar gratis.', [
+          {text: 'Volver al programa', primary: true, action: () => go('pathology')},
+          {text: '💬 Compartí SpineFlow', share: true, action: () => { go('pathology'); openShare(); }}
         ]);
       }
     } else {
@@ -1143,7 +1255,7 @@
   }
   function showSessionModal(title, text, actions) {
     const layer = document.createElement('div'); layer.className = 'modal-layer';
-    const btns = actions.map((a,i)=>`<button class="btn ${a.primary?'btn-primary':'btn-light'}" data-action="${i}">${a.text}</button>`).join('');
+    const btns = actions.map((a,i)=>`<button class="btn ${a.primary?'btn-primary':(a.share?'btn-whatsapp':'btn-light')}" data-action="${i}">${a.text}</button>`).join('');
     layer.innerHTML = `<div class="modal"><h2>${title}</h2><p class="muted">${text}</p><div class="modal-actions">${btns}</div></div>`;
     document.body.append(layer);
     layer.querySelectorAll('[data-action]').forEach(b => b.onclick = () => { const i = parseInt(b.dataset.action); layer.remove(); actions[i].action(); });
