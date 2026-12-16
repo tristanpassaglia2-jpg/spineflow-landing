@@ -75,9 +75,16 @@
   }
 
   // Si el usuario activó una patología por QR médico, llevarlo directo a ella
+  // Patología que llega en la dirección desde activar.html (/app?path=pubalgia)
+  function prescribedFromUrl() {
+    try { return new URLSearchParams(location.search).get('path') || null; } catch { return null; }
+  }
   function trialRedirect() {
-    if (!state.trialPathologies || state.trialPathologies.length === 0) return false;
-    const pathId = state.trialPathologies[0];
+    const fromUrl = prescribedFromUrl();
+    let pathId = null;
+    if (fromUrl && (state.premium || (state.trialPathologies || []).includes(fromUrl))) pathId = fromUrl;
+    if (!pathId && state.trialPathologies && state.trialPathologies.length > 0) pathId = state.trialPathologies[0];
+    if (!pathId) return false;
     // Encontrar la región de esta patología
     for (const region of (state.regions || [])) {
       if ((region.pathologies || []).some(p => p.id === pathId)) {
@@ -85,10 +92,19 @@
         state.currentPath = pathId;
         state.view = 'pathology';
         store.set('onboardingDone', true);
+        if (fromUrl) { try { history.replaceState(null, '', location.pathname); } catch {} }
         return true;
       }
     }
     return false;
+  }
+  // Si quedó un código del QR sin canjear (el paciente entró por la app en vez de por /login), mandarlo a canjearlo
+  function goPendingCode() {
+    let pending = null;
+    try { pending = localStorage.getItem('sf_pending_code'); } catch {}
+    if (!pending) return false;
+    window.location.href = '/activar?code=' + encodeURIComponent(pending);
+    return true;
   }
 
   const phases = ['Posición inicial', 'Movimiento', 'Pausa', 'Retorno', 'Repetición'];
@@ -103,6 +119,7 @@
     try {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
+        if (goPendingCode()) return;
         state.user = session.user;
         await loadUserData();
         await loadPainLog();
@@ -128,6 +145,7 @@
       if (event === 'SIGNED_IN' && session?.user && !state.user) {
         state.user = session.user;
         loadUserData().then(() => loadPainLog()).then(() => {
+          if (goPendingCode()) return;
           state.view = 'dashboard';
           if (trialRedirect()) { render(); return; }
           render();
@@ -165,12 +183,12 @@
         if (sub && sub.status === 'authorized') state.premium = true;
       }
       /* ── Verificar acceso por QR médico (trial_access): desbloquea SOLO las patologías del código, no toda la app ── */
+      /* Se consulta SIEMPRE (también con Premium), para llevar al paciente a la patología que indicó el médico.
+         Orden: el código canjeado más reciente primero (antes el orden era al azar). */
       state.trialPathologies = [];
-      if (!state.premium) {
-        const { data: trial } = await sb.from('trial_access').select('pathology').eq('user_id', state.user.id).gt('expires_at', new Date().toISOString());
-        if (trial && trial.length > 0) {
-          state.trialPathologies = trial.map(t => t.pathology).filter(Boolean);
-        }
+      const { data: trial } = await sb.from('trial_access').select('pathology, granted_at').eq('user_id', state.user.id).gt('expires_at', new Date().toISOString()).order('granted_at', { ascending: false });
+      if (trial && trial.length > 0) {
+        state.trialPathologies = [...new Set(trial.map(t => t.pathology).filter(Boolean))];
       }
 
       const { data: progress } = await sb.from('exercise_progress').select('exercise_id, completed_at').eq('user_id', state.user.id).order('completed_at', { ascending: false }).limit(500);
@@ -233,6 +251,8 @@
     if (error) return showAuthMsg(translateError(error.message), 'error');
     state.user = data.user;
     await loadUserData();
+    if (goPendingCode()) return;
+    if (trialRedirect()) { clearPlayer(); render(); toast('¡Bienvenido/a!'); return; }
     go('dashboard');
     toast('¡Bienvenido/a!');
   }
@@ -252,6 +272,8 @@
       state.user = data.user;
       if (name) await saveProfile({ display_name: name });
       await loadUserData();
+      if (goPendingCode()) return;
+      if (trialRedirect()) { clearPlayer(); render(); toast('¡Cuenta creada! Bienvenido/a'); return; }
       go('dashboard');
       toast('¡Cuenta creada! Bienvenido/a');
     }
@@ -846,11 +868,59 @@
   function regionById(id){return state.regions.find(r=>r.id===id)}
   function pathById(id){for(const r of state.regions){const p=r.pathologies.find(x=>x.id===id);if(p)return p}return null}
   function contextForExercise(id){for(const region of state.regions){for(const path of region.pathologies){const index=path.ex.indexOf(id);if(index>=0)return{region,path,index}}}return{region:state.regions[0],path:state.regions[0].pathologies[0],index:0}}
-  /* ══════ MOTOR DEL REPRODUCTOR EN LOOP (crossfade + voz sincronizada) ══════ */
-  const LOOP_MIN_MS = 1800;   // tiempo mínimo por fase
-  const LOOP_HOLD_MS = 1200;  // pausa después de la voz (para ejecutar)
-  const LOOP_RATE = 0.80;     // velocidad de voz
+  /* ══════ MOTOR DEL REPRODUCTOR EN LOOP (crossfade + voz guiada) ══════
+     Cambios 16/12/2026:
+     - La voz dice cada fase UNA sola vez por ejercicio (primera vuelta). Después las láminas siguen en loop, en silencio.
+     - La fase no avanza hasta que la voz termina (antes se cortaba a mitad de frase a los 2 segundos).
+     - Elige la mejor voz en español que tenga el celular o la compu (prefiere Argentina / Latinoamérica y voces "naturales").
+     - Más tiempo por fase para hacer el movimiento. +60 habla un poco más lento. */
+  const LOOP_PHASE_MS = 3200;   // duración de cada fase en las vueltas sin voz
+  const LOOP_HOLD_MS = 2400;    // pausa después de la voz, para hacer el movimiento
+  const VOICE_RATE = 0.8;       // velocidad de voz general
+  const VOICE_RATE_60 = 0.74;   // velocidad de voz para el módulo +60
   let loopUseA = true, loopToken = 0;
+  let spokenPhases = new Set(), spokenFor = null;
+  let sfVoice = null, currentUtterance = null; // la referencia evita que Chrome "pierda" la voz antes de terminar
+
+  function pickSpanishVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = speechSynthesis.getVoices() || [];
+    let best = null, bestScore = -1;
+    for (const v of voices) {
+      const lang = String(v.lang || '').toLowerCase().replace('_', '-');
+      if (!lang.startsWith('es')) continue;
+      const name = String(v.name || '').toLowerCase();
+      let score = 10;
+      if (lang === 'es-ar') score += 40;
+      else if (['es-419', 'es-us', 'es-mx', 'es-uy', 'es-cl', 'es-co', 'es-pe'].includes(lang)) score += 25;
+      else if (lang === 'es-es') score += 5;
+      if (/natural|neural|online|enhanced|premium|mejorad/.test(name)) score += 50;
+      if (/google/.test(name)) score += 20;
+      if (/paulina|m[oó]nica|elena|dalia|helena|sabina|valentina|marisol|elvira/.test(name)) score += 15;
+      if (/espeak|compact/.test(name)) score -= 40;
+      if (score > bestScore) { best = v; bestScore = score; }
+    }
+    return best;
+  }
+  if ('speechSynthesis' in window) {
+    sfVoice = pickSpanishVoice();
+    try { speechSynthesis.addEventListener('voiceschanged', () => { sfVoice = pickSpanishVoice(); }); } catch {}
+  }
+  function speak(text, onDone) {
+    let finished = false, guard = null;
+    const done = () => { if (finished) return; finished = true; clearTimeout(guard); if (onDone) onDone(); };
+    try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {}
+    if (!sfVoice) sfVoice = pickSpanishVoice();
+    const u = new SpeechSynthesisUtterance(text);
+    if (sfVoice) { u.voice = sfVoice; u.lang = sfVoice.lang; } else { u.lang = 'es-AR'; }
+    u.rate = state.currentRegion === '+60' ? VOICE_RATE_60 : VOICE_RATE;
+    u.pitch = 1; u.volume = 1;
+    u.onend = done; u.onerror = done;
+    currentUtterance = u;
+    // Red de seguridad: si el navegador nunca avisa que terminó, seguimos igual (calculado largo, para no cortar la frase)
+    guard = setTimeout(done, Math.max(5000, Math.round(text.length * 90 / u.rate) + 2000));
+    speechSynthesis.speak(u);
+  }
 
   function loopPhases() {
     const ex = state.exercises[state.currentExercise];
@@ -878,34 +948,34 @@
   }
   function runLoopPhase() {
     const my = ++loopToken;
+    if (spokenFor !== state.currentExercise) { spokenPhases = new Set(); spokenFor = state.currentExercise; }
     paintPhase();
     const seq = loopPhases();
     const ph = seq[state.phase];
-    const t0 = Date.now();
-    const next = () => {
+    if (!ph) return;
+    const advance = (ms) => {
       if (my !== loopToken || !state.player) return;
-      const wait = Math.max(LOOP_HOLD_MS, LOOP_MIN_MS - (Date.now()-t0));
+      clearTimeout(state.loopTimer);
       state.loopTimer = setTimeout(() => {
         if (my !== loopToken || !state.player) return;
         state.phase = (state.phase + 1) % seq.length;
         runLoopPhase();
-      }, wait);
+      }, ms);
     };
     const badge = $('#speakBadge');
-    if (state.voiceOn && 'speechSynthesis' in window && ph.voice) {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(ph.voice);
-      u.lang='es-AR'; u.rate=LOOP_RATE; u.pitch=1;
+    const shouldSpeak = state.voiceOn && 'speechSynthesis' in window && ph.voice && !spokenPhases.has(state.phase);
+    if (shouldSpeak) {
+      spokenPhases.add(state.phase);
       if (badge) badge.classList.add('on');
-      u.onend = () => { if(badge) badge.classList.remove('on'); next(); };
-      u.onerror = () => { if(badge) badge.classList.remove('on'); next(); };
-      speechSynthesis.speak(u);
-      setTimeout(() => { if (my===loopToken && !speechSynthesis.speaking) next(); }, 400);
-    } else next();
+      speak(ph.voice, () => { if (badge) badge.classList.remove('on'); advance(LOOP_HOLD_MS); });
+    } else {
+      advance(LOOP_PHASE_MS);
+    }
   }
   function startLoop() {
     if (state.voiceOn === undefined) state.voiceOn = true;
     state.phase = 0; loopUseA = true; state.player = true;
+    spokenPhases = new Set(); spokenFor = state.currentExercise;
     const btn = $('[data-play]');
     if (btn) btn.textContent = 'Ⅱ Pausar';
     runLoopPhase();
@@ -925,7 +995,8 @@
     state.voiceOn = state.voiceOn === undefined ? false : !state.voiceOn;
     const btn = $('[data-voice]');
     if (btn) btn.textContent = state.voiceOn ? '🔊 Voz' : '🔇 Voz';
-    if (!state.voiceOn) speechSynthesis.cancel();
+    if (!state.voiceOn && 'speechSynthesis' in window) speechSynthesis.cancel();
+    if (state.voiceOn) spokenPhases = new Set(); // al volver a prender la voz, repite las indicaciones una vez
     if (state.player) { loopToken++; clearTimeout(state.loopTimer); runLoopPhase(); }
   }
   function clearPlayer(){ state.player=false; loopToken++; clearTimeout(state.loopTimer); if('speechSynthesis'in window)speechSynthesis.cancel(); const badge=$('#speakBadge'); if(badge)badge.classList.remove('on'); }
