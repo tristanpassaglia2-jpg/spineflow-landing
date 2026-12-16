@@ -184,16 +184,12 @@ function mostrarQR(code) {
   qrBox.innerHTML = '';
   new QRCode(qrBox, { text: activarUrl, width: 220, height: 220, colorDark: '#0c2026', colorLight: '#ffffff' });
 
-  // Timer de 10 minutos
-  let secs = 600;
+  // El código vale 7 días y se puede usar UNA sola vez (lo controla Supabase)
   clearInterval(timerInterval);
   const timerEl = document.getElementById('timer-txt');
-  function tick() {
-    const m = Math.floor(secs/60), s = secs % 60;
-    timerEl.innerHTML = `Vence en <b>${m}:${s.toString().padStart(2,'0')}</b>`;
-    if (secs-- <= 0) { clearInterval(timerInterval); timerEl.innerHTML = '<b>Código expirado</b>'; }
-  }
-  tick(); timerInterval = setInterval(tick, 1000);
+  const vence = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const venceTxt = vence.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
+  timerEl.innerHTML = `Válido por 7 días (hasta el <b>${venceTxt}</b>) · se usa una sola vez`;
 }
 
 function nuevoQR() {
