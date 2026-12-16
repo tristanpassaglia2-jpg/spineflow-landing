@@ -495,21 +495,51 @@
     return null; // sin secuencia → fallback lámina vieja
   }
 
+  /* ══════ PANTALLA DEL EJERCICIO (rediseño 16/12/2026) ══════
+     El paciente se guía por el TEXTO: pasos grandes, el paso que dice la voz se resalta,
+     y las láminas se muestran una al lado de la otra ("empezá así → terminá así") en vez del loop. */
+  function isPlus60() { return state.currentRegion === '+60' || String(state.currentExercise || '').startsWith('s60_'); }
+  function phaseLabels(n) {
+    if (n <= 1) return ['Posición'];
+    if (n === 2) return ['Empezá así', 'Terminá así'];
+    return ['Empezá así', 'Después', 'Al final'];
+  }
   function exercise() {
     const ex=state.exercises[state.currentExercise]; if(!ex) return modules();
     const fav=state.favorites.includes(state.currentExercise);
-    const imgs = imagesFor(state.currentExercise);
     const seqNode = state.sequences[state.currentExercise];
     const isPendingImage = seqNode && seqNode.status === 'pending_image';
-    const firstImg = imgs ? imgs[0] : `media/exercises/${state.currentExercise}.webp`;
-    const loopStageHTML = isPendingImage
-      ? `<div class="loop-stage" id="loopStage" style="background:linear-gradient(135deg,#e8f0ea,#d4e4d8);color:#1a3a2a;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;min-height:320px"><div style="max-width:400px"><div style="font-size:56px;margin-bottom:16px">📋</div><h3 style="margin:0 0 12px 0;font-size:1.1rem">Este ejercicio se guía con voz y pasos</h3><p style="opacity:.75;font-size:.9rem;margin:0">Escuchá la guía y seguí los pasos numerados que están a la derecha</p></div></div>`
-      : `<div class="loop-stage" id="loopStage"><div class="loop-layer on" id="loopA"><img src="${firstImg}" alt="${ex.name}" onerror="this.style.opacity=0"></div><div class="loop-layer" id="loopB"><img src="" alt=""></div><div class="loop-dots" id="loopDots"></div></div>`;
-    return `<button class="btn btn-dark back-button" data-exercise-back>← Volver al programa</button><div class="exercise-layout"><section class="card exercise-main"><div class="exercise-title-row"><div><p class="eyebrow">Ejercicio guiado por Mis profes</p><h1>${ex.name}</h1></div><button class="btn btn-light" data-favorite>${fav?'♥ Guardado':'♡ Favorito'}</button></div><div class="exercise-tags"><span class="pill">${ex.level}</span>${ex.series?`<span class="pill">${ex.series}</span>`:''}${ex.reps?`<span class="pill">${ex.reps}</span>`:''}</div>
-      <div class="player"><div class="player-head"><div class="coach-mini"><span class="coach-avatar"><img src="media/coach/mi-profe.webp" alt="Retrato de Mis profes"></span><div><strong>Mis profes</strong><span>Guía de movimiento</span></div></div><span class="speak-badge" id="speakBadge">● GUÍA</span></div>
-        ${loopStageHTML}
-        <div class="player-controls"><button class="btn btn-light" data-play>▶ Comenzar</button><button class="btn btn-light" data-voice>🔊 Voz</button><button class="btn btn-primary" data-complete>✓ Completar</button></div></div><div class="instruction"><small id="stepLabel">Indicación · fase 1</small><p id="stepText">${ex.steps[0]||ex.position||''}</p></div></section>
-      <aside class="card clinical-panel"><div class="muscle-map"><p class="eyebrow">Lámina clínica</p><h3>Músculos y estructuras implicadas</h3>${muscleChips(ex.muscles)}</div><div class="info-box"><h3>◎ Objetivo terapéutico</h3><p>Mejorar el control del movimiento y la tolerancia funcional respetando el rango indicado.</p></div><div class="info-box"><h3>↗ Consejos del fisioterapeuta</h3><p>${ex.variants}</p></div><div class="info-box"><h3>≋ Respiración</h3><p>${ex.breathing}</p></div><div class="info-box warn"><h3>△ Advertencia clínica</h3><p>${ex.warning}</p></div><div class="info-box"><h3>Pasos completos</h3><div class="steps-list">${ex.steps.map(s=>`<div class="step-item">${s}</div>`).join('')}</div></div></aside></div>`;
+    const imgs = isPendingImage ? [] : (imagesFor(state.currentExercise) || [`media/exercises/${state.currentExercise}.webp`]);
+    const labels = phaseLabels(imgs.length);
+    const steps = (ex.steps && ex.steps.length) ? ex.steps : [ex.position || ex.name];
+    const inSession = state.sessionQueue.length > 0 && state.currentSession;
+    const eyebrow = inSession ? `Ejercicio ${state.sessionIndex + 1} de ${state.sessionQueue.length} de tu sesión` : 'Ejercicio guiado';
+    const doseChips = [ex.series, ex.reps && !String(ex.series || '').includes(ex.reps) ? ex.reps : ''].filter(Boolean);
+    const dose = ex.series || ex.reps || '';
+    const photosHTML = isPendingImage
+      ? `<div class="ph-empty"><span>📋</span><p><strong>Este ejercicio todavía no tiene foto.</strong><br>Seguí los pasos de abajo, uno por uno.</p></div>`
+      : `<div class="ph-strip ph-n${imgs.length}">${imgs.map((src,i)=>`${i?'<div class="ph-arrow" aria-hidden="true">→</div>':''}<figure class="ph"><button class="ph-btn" data-zoom="${i}" aria-label="Ver grande: ${labels[i]}"><img src="${src}" alt="${ex.name}: ${labels[i]}" loading="eager" onerror="this.closest('figure').classList.add('ph-missing')"></button><figcaption><b>${imgs.length>1?(i+1)+' · ':''}</b>${labels[i]}</figcaption></figure>`).join('')}</div><p class="ph-hint">Tocá una foto para verla grande</p>`;
+    const stepsHTML = steps.map((s,i)=>`<li class="ex-step" data-step="${i}" tabindex="0"><span class="ex-num">${i+1}</span><span class="ex-txt">${s}</span><span class="ex-count" aria-live="polite"></span></li>`).join('');
+    return `<button class="btn btn-dark back-button" data-exercise-back>← Volver al programa</button>
+      <div class="exercise-layout ex2 ${isPlus60()?'ex-60':''}">
+      <section class="card exercise-main">
+        <div class="exercise-title-row"><div><p class="eyebrow">${eyebrow}</p><h1>${ex.name}</h1></div><button class="btn btn-light" data-favorite>${fav?'♥ Guardado':'♡ Favorito'}</button></div>
+        <div class="ex-dose">${ex.level?`<span class="pill">${ex.level}</span>`:''}${doseChips.map(d=>`<span class="ex-dose-main">🔁 ${d}</span>`).join('')}</div>
+        <div class="ph-card">${photosHTML}</div>
+        <h2 class="ex-h2">Cómo se hace</h2>
+        <p class="ex-sub">Tocá <b>Empezar</b> y te leo cada paso en voz alta. El paso que estoy diciendo se pinta de verde. También podés tocar cualquier paso para escucharlo.</p>
+        <ol class="ex-steps" id="exSteps">${stepsHTML}</ol>
+        <div class="ex-done-msg" id="exDoneMsg" hidden>✅ <span>Listo. Ahora repetí el movimiento${dose?` (<b>${dose}</b>)`:''} y cuando termines tocá <b>Terminé este ejercicio</b>.</span></div>
+        <div class="ex-extra"><div class="ex-box"><h3>≋ Respiración</h3><p>${ex.breathing||''}</p></div><div class="ex-box warn"><h3>△ Cuidado</h3><p>${ex.warning||''}</p></div></div>
+        <button class="btn btn-primary btn-wide ex-finish" data-complete>✓ Terminé este ejercicio</button>
+        <div class="guide-bar" role="group" aria-label="Controles de la guía">
+          <button class="btn btn-light gb-icon" data-prev aria-label="Paso anterior">◀</button>
+          <button class="btn btn-primary gb-play" data-play>▶ Empezar</button>
+          <button class="btn btn-light gb-icon" data-next aria-label="Paso siguiente">▶</button>
+          <button class="btn btn-light gb-icon" data-voice aria-label="Voz">${state.voiceOn===false?'🔇':'🔊'}</button>
+        </div>
+      </section>
+      <aside class="card clinical-panel"><div class="info-box"><h3>↗ Más fácil / más difícil</h3><p>${ex.variants||''}</p></div><div class="muscle-map"><p class="eyebrow">Qué trabaja</p><h3>Músculos y estructuras</h3>${muscleChips(ex.muscles||'')}</div><div class="info-box"><h3>◎ Objetivo terapéutico</h3><p>Mejorar el control del movimiento y la tolerancia funcional respetando el rango indicado.</p></div></aside></div>`;
   }
   function muscleChips(text) { return text.split(/,|—|\(|\)/).map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>`<span class="muscle-chip">${x}</span>`).join(''); }
 
@@ -667,8 +697,8 @@
     });
     $('[data-exercise-back]')?.addEventListener('click',()=>{ if(state.sessionQueue.length){state.sessionQueue=[];state.sessionIndex=0;state.currentSession=null;} go('pathology'); });
     $('[data-play]')?.addEventListener('click',toggleLoop); $('[data-voice]')?.addEventListener('click',toggleVoice); $('[data-complete]')?.addEventListener('click',completeExercise); $('[data-favorite]')?.addEventListener('click',toggleFavorite);
-    // NO iniciar el loop automáticamente — el usuario decide cuándo empezar tocando Pausar/Voz
-    if(state.view==='exercise') { state.player = false; state.phase = 0; }
+    // NO iniciar la guía automáticamente — el paciente decide cuándo empezar tocando "Empezar"
+    if(state.view==='exercise') bindExercise();
     document.querySelectorAll('[data-score]').forEach(input=>input.oninput=()=>{
       state.scores[input.dataset.score]=Number(input.value);
       store.set('scores',state.scores);
@@ -868,18 +898,22 @@
   function regionById(id){return state.regions.find(r=>r.id===id)}
   function pathById(id){for(const r of state.regions){const p=r.pathologies.find(x=>x.id===id);if(p)return p}return null}
   function contextForExercise(id){for(const region of state.regions){for(const path of region.pathologies){const index=path.ex.indexOf(id);if(index>=0)return{region,path,index}}}return{region:state.regions[0],path:state.regions[0].pathologies[0],index:0}}
-  /* ══════ MOTOR DEL REPRODUCTOR EN LOOP (crossfade + voz guiada) ══════
-     Cambios 16/12/2026:
-     - La voz dice cada fase UNA sola vez por ejercicio (primera vuelta). Después las láminas siguen en loop, en silencio.
-     - La fase no avanza hasta que la voz termina (antes se cortaba a mitad de frase a los 2 segundos).
+  /* ══════ GUÍA POR PASOS (voz + resaltado) ══════
+     Cambios 16/12/2026 (se conservan los arreglos de voz de la mañana):
+     - La guía recorre TODOS los pasos (antes la voz solo llegaba a 2 o 3 de los 5).
+     - Cada paso se dice UNA sola vez y la guía no avanza hasta que la voz termina.
+     - El paso que se está diciendo se resalta y la pantalla lo sigue solo.
+     - Si el paso dice "mantené X segundos", aparece una cuenta regresiva grande antes de seguir.
      - Elige la mejor voz en español que tenga el celular o la compu (prefiere Argentina / Latinoamérica y voces "naturales").
-     - Más tiempo por fase para hacer el movimiento. +60 habla un poco más lento. */
-  const LOOP_PHASE_MS = 3200;   // duración de cada fase en las vueltas sin voz
-  const LOOP_HOLD_MS = 2400;    // pausa después de la voz, para hacer el movimiento
+     - +60 habla un poco más lento y deja más tiempo entre pasos.
+     - Sin voz, la guía avanza sola dando tiempo para leer; también se puede ir paso a paso con ◀ ▶. */
+  const LOOP_HOLD_MS = 2400;    // pausa después de cada paso, para hacer el movimiento
+  const LOOP_HOLD_MS_60 = 3400; // pausa más larga para +60
+  const READ_MS_PER_CHAR = 70;  // sin voz: tiempo de lectura por letra
   const VOICE_RATE = 0.8;       // velocidad de voz general
   const VOICE_RATE_60 = 0.74;   // velocidad de voz para el módulo +60
-  let loopUseA = true, loopToken = 0;
-  let spokenPhases = new Set(), spokenFor = null;
+  const MAX_HOLD_S = 90;        // tope de la cuenta regresiva (en segundos)
+  let loopToken = 0;
   let sfVoice = null, currentUtterance = null; // la referencia evita que Chrome "pierda" la voz antes de terminar
 
   function pickSpanishVoice() {
@@ -913,7 +947,7 @@
     if (!sfVoice) sfVoice = pickSpanishVoice();
     const u = new SpeechSynthesisUtterance(text);
     if (sfVoice) { u.voice = sfVoice; u.lang = sfVoice.lang; } else { u.lang = 'es-AR'; }
-    u.rate = state.currentRegion === '+60' ? VOICE_RATE_60 : VOICE_RATE;
+    u.rate = isPlus60() ? VOICE_RATE_60 : VOICE_RATE;
     u.pitch = 1; u.volume = 1;
     u.onend = done; u.onerror = done;
     currentUtterance = u;
@@ -921,85 +955,159 @@
     guard = setTimeout(done, Math.max(5000, Math.round(text.length * 90 / u.rate) + 2000));
     speechSynthesis.speak(u);
   }
-
-  function loopPhases() {
-    const ex = state.exercises[state.currentExercise];
-    const imgs = imagesFor(state.currentExercise) || [`media/exercises/${state.currentExercise}.webp`];
-    return imgs.map((src, i) => ({
-      img: src,
-      cap: ex.steps?.[i] || ex.position || ex.name || '',
-      voice: firstSentence(ex.steps?.[i] || ex.position || '')
-    }));
+  function voiceAvailable() { return state.voiceOn !== false && 'speechSynthesis' in window; }
+  function guideSteps() {
+    const ex = state.exercises[state.currentExercise] || {};
+    return (ex.steps && ex.steps.length) ? ex.steps : [ex.position || ex.name || ''];
   }
-  function paintPhase() {
-    const ph = loopPhases()[state.phase];
-    if (!ph) return;
-    const a = $('#loopA'), b = $('#loopB');
-    if (!a || !b) return;
-    const back = loopUseA ? b : a, front = loopUseA ? a : b;
-    const img = back.querySelector('img');
-    if (img) { img.src = ph.img; img.style.opacity = 1; }
-    back.classList.add('on'); front.classList.remove('on');
-    loopUseA = !loopUseA;
-    const dots = $('#loopDots');
-    if (dots) dots.innerHTML = loopPhases().map((_,i)=>`<span class="loop-dot ${i===state.phase?'act':''}"></span>`).join('');
-    if ($('#stepText')) $('#stepText').textContent = ph.cap;
-    if ($('#stepLabel')) $('#stepLabel').textContent = `Indicación · fase ${state.phase+1}`;
+  // Texto para la voz: el paso completo, sin paréntesis largos ni comillas que la voz lee raro
+  function voiceText(t) { return String(t || '').replace(/[“”"']/g, '').replace(/\s+/g, ' ').trim(); }
+  // "Mantené 5 segundos", "sostené 10 seg" → 5 / 10. Si no hay pausa sostenida, 0.
+  function holdSeconds(t) {
+    const m = String(t || '').match(/(mant[eé]n|sost[eé]n|aguant|qued[aá]te)[^.]*?(\d{1,2})\s*(segundos|seg\b|s\b)/i);
+    return m ? Math.min(MAX_HOLD_S, parseInt(m[2], 10)) : 0;
   }
+  function paintStep(speaking) {
+    const items = document.querySelectorAll('.ex-step');
+    items.forEach((el, i) => {
+      el.classList.toggle('act', i === state.phase);
+      el.classList.toggle('done', i < state.phase);
+      el.classList.toggle('speaking', i === state.phase && !!speaking);
+      if (i === state.phase) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+      if (i !== state.phase) { const c = el.querySelector('.ex-count'); if (c) c.textContent = ''; }
+    });
+    const cur = items[state.phase];
+    if (cur && state.player) {
+      const r = cur.getBoundingClientRect();
+      if (r.top < 90 || r.bottom > window.innerHeight - 110) cur.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+  function setPlayButton(txt) { const b = $('[data-play]'); if (b) b.textContent = txt; }
   function runLoopPhase() {
     const my = ++loopToken;
-    if (spokenFor !== state.currentExercise) { spokenPhases = new Set(); spokenFor = state.currentExercise; }
-    paintPhase();
-    const seq = loopPhases();
-    const ph = seq[state.phase];
-    if (!ph) return;
-    const advance = (ms) => {
+    const steps = guideSteps();
+    if (state.phase >= steps.length) state.phase = 0;
+    const text = steps[state.phase];
+    const done = $('#exDoneMsg'); if (done) done.hidden = true;
+    const holdMs = isPlus60() ? LOOP_HOLD_MS_60 : LOOP_HOLD_MS;
+    const secs = holdSeconds(text);
+    const next = () => {
       if (my !== loopToken || !state.player) return;
       clearTimeout(state.loopTimer);
       state.loopTimer = setTimeout(() => {
         if (my !== loopToken || !state.player) return;
-        state.phase = (state.phase + 1) % seq.length;
-        runLoopPhase();
-      }, ms);
+        if (state.phase + 1 < steps.length) { state.phase++; runLoopPhase(); }
+        else finishGuide();
+      }, holdMs);
     };
-    const badge = $('#speakBadge');
-    const shouldSpeak = state.voiceOn && 'speechSynthesis' in window && ph.voice && !spokenPhases.has(state.phase);
-    if (shouldSpeak) {
-      spokenPhases.add(state.phase);
-      if (badge) badge.classList.add('on');
-      speak(ph.voice, () => { if (badge) badge.classList.remove('on'); advance(LOOP_HOLD_MS); });
+    const afterReading = () => {
+      if (my !== loopToken || !state.player) return;
+      paintStep(false);
+      if (!secs) return next();
+      // Cuenta regresiva grande en el paso: "mantené 5 segundos"
+      const el = document.querySelectorAll('.ex-step')[state.phase];
+      const c = el && el.querySelector('.ex-count');
+      let left = secs;
+      const tick = () => {
+        if (my !== loopToken || !state.player) { if (c) c.textContent = ''; return; }
+        if (c) c.textContent = left > 0 ? `⏱ ${left}` : '';
+        if (left <= 0) { beep(880, .15); return next(); }
+        left--; state.loopTimer = setTimeout(tick, 1000);
+      };
+      tick();
+    };
+    if (voiceAvailable() && text) {
+      paintStep(true);
+      speak(voiceText(text), afterReading);
     } else {
-      advance(LOOP_PHASE_MS);
+      paintStep(false);
+      clearTimeout(state.loopTimer);
+      const readMs = Math.max(isPlus60() ? 5500 : 4500, String(text).length * READ_MS_PER_CHAR * (isPlus60() ? 1.25 : 1));
+      state.loopTimer = setTimeout(afterReading, readMs);
     }
+  }
+  function finishGuide() {
+    state.player = false; loopToken++;
+    state.phase = guideSteps().length; // todos marcados como hechos
+    paintStep(false);
+    setPlayButton('↻ Repetir');
+    const done = $('#exDoneMsg');
+    if (done) { done.hidden = false; done.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (voiceAvailable()) speak('Listo. Ahora repetí el movimiento las veces indicadas.');
   }
   function startLoop() {
     if (state.voiceOn === undefined) state.voiceOn = true;
-    state.phase = 0; loopUseA = true; state.player = true;
-    spokenPhases = new Set(); spokenFor = state.currentExercise;
-    const btn = $('[data-play]');
-    if (btn) btn.textContent = 'Ⅱ Pausar';
+    state.phase = 0; state.player = true;
+    setPlayButton('Ⅱ Pausar');
     runLoopPhase();
   }
   function toggleLoop() {
-    const btn = $('[data-play]');
     if (state.player) {
       clearPlayer();
-      if (btn) btn.textContent = '▶ Reanudar';
+      paintStep(false);
+      setPlayButton('▶ Seguir');
     } else {
+      if (state.phase >= guideSteps().length) state.phase = 0;
       state.player = true;
-      if (btn) btn.textContent = 'Ⅱ Pausar';
+      setPlayButton('Ⅱ Pausar');
       runLoopPhase();
+    }
+  }
+  // Ir a un paso (tocándolo o con ◀ ▶). Si la guía está andando, sigue desde ahí; si no, lo dice una vez.
+  function goToStep(i) {
+    const n = guideSteps().length;
+    state.phase = Math.max(0, Math.min(n - 1, i));
+    const done = $('#exDoneMsg'); if (done) done.hidden = true;
+    if (state.player) { clearTimeout(state.loopTimer); runLoopPhase(); return; }
+    loopToken++; clearTimeout(state.loopTimer);
+    if ($('[data-play]') && /Repetir/.test($('[data-play]').textContent)) setPlayButton('▶ Seguir');
+    if (voiceAvailable()) {
+      const my = loopToken;
+      paintStep(true);
+      speak(voiceText(guideSteps()[state.phase]), () => { if (my === loopToken) paintStep(false); });
+    } else {
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch {}
+      paintStep(false);
     }
   }
   function toggleVoice() {
     state.voiceOn = state.voiceOn === undefined ? false : !state.voiceOn;
     const btn = $('[data-voice]');
-    if (btn) btn.textContent = state.voiceOn ? '🔊 Voz' : '🔇 Voz';
+    if (btn) btn.textContent = state.voiceOn ? '🔊' : '🔇';
+    toast(state.voiceOn ? 'Voz activada' : 'Voz apagada: la guía sigue con el texto');
     if (!state.voiceOn && 'speechSynthesis' in window) speechSynthesis.cancel();
-    if (state.voiceOn) spokenPhases = new Set(); // al volver a prender la voz, repite las indicaciones una vez
     if (state.player) { loopToken++; clearTimeout(state.loopTimer); runLoopPhase(); }
+    else paintStep(false);
   }
-  function clearPlayer(){ state.player=false; loopToken++; clearTimeout(state.loopTimer); if('speechSynthesis'in window)speechSynthesis.cancel(); const badge=$('#speakBadge'); if(badge)badge.classList.remove('on'); }
+  function zoomPhase(i) {
+    const imgs = imagesFor(state.currentExercise) || [];
+    const labels = phaseLabels(imgs.length);
+    if (!imgs[i]) return;
+    const layer = document.createElement('div'); layer.className = 'modal-layer ph-zoom';
+    layer.innerHTML = `<div class="ph-zoom-box"><img src="${imgs[i]}" alt=""><p>${imgs.length>1?(i+1)+' · ':''}${labels[i]}</p><div class="ph-zoom-nav">${imgs.length>1?`<button class="btn btn-light" data-zprev ${i===0?'disabled':''}>◀ Anterior</button>`:''}<button class="btn btn-primary" data-zclose>✕ Cerrar</button>${imgs.length>1?`<button class="btn btn-light" data-znext ${i===imgs.length-1?'disabled':''}>Siguiente ▶</button>`:''}</div></div>`;
+    document.body.append(layer);
+    const close = () => layer.remove();
+    layer.addEventListener('click', e => { if (e.target === layer) close(); });
+    layer.querySelector('[data-zclose]').onclick = close;
+    const p = layer.querySelector('[data-zprev]'), nx = layer.querySelector('[data-znext]');
+    if (p) p.onclick = () => { close(); zoomPhase(i - 1); };
+    if (nx) nx.onclick = () => { close(); zoomPhase(i + 1); };
+  }
+  function bindExercise() {
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch {}
+    loopToken++; clearTimeout(state.loopTimer);
+    state.player = false; state.phase = 0;
+    paintStep(false);
+    $('[data-prev]')?.addEventListener('click', () => goToStep(state.phase - 1));
+    $('[data-next]')?.addEventListener('click', () => goToStep(state.phase + 1));
+    document.querySelectorAll('.ex-step').forEach(el => {
+      const go2 = () => goToStep(Number(el.dataset.step));
+      el.addEventListener('click', go2);
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go2(); } });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => zoomPhase(Number(b.dataset.zoom))));
+  }
+  function clearPlayer(){ state.player=false; loopToken++; clearTimeout(state.loopTimer); if('speechSynthesis'in window)speechSynthesis.cancel(); }
   function beep(freq=720,duration=.18){try{const C=window.AudioContext||window.webkitAudioContext,a=new C(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+duration)}catch{}}
   async function completeExercise(){
     const item={id:state.currentExercise,at:Date.now()};
