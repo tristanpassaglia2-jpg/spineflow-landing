@@ -230,8 +230,8 @@
 
   const phases = ['Posición inicial', 'Movimiento', 'Pausa', 'Retorno', 'Repetición'];
   // Navegación simple: 3 pestañas (16/12/2026)
-  const icons = { dashboard:'⌂', last:'▶', account:'☺' };
-  const labels = { dashboard:'Inicio', last:'Mi última sesión', account:'Mi cuenta' };
+  const icons = { dashboard:'⌂', last:'▶', assistant:'✦', account:'☺' };
+  const labels = { dashboard:'Inicio', last:'Mi última sesión', assistant:'Asistente', account:'Mi cuenta' };
   const NAV_OF = { zone:'dashboard', pathology:'dashboard', exercise:'dashboard' };
 
   /* ══════════════════════════════════════
@@ -435,6 +435,7 @@
     if (!state.user) { state.view = 'login'; return renderLogin(); }
     if (state.deviceBlocked) return renderDeviceBlocked();
     app.innerHTML = shell(page()); bindShell(); bindPage();
+    if (state.view === 'assistant') bindAssistant();
   }
   function renderDeviceBlocked() {
     app.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f0fafa"><div style="background:#fff;border-radius:20px;box-shadow:0 8px 32px rgba(0,128,128,0.10);max-width:480px;width:100%;text-align:center;padding:48px 32px"><div style="width:64px;height:64px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:1.8rem">⚠️</div><h1 style="font-size:1.4rem;color:#92400e;margin-bottom:12px">Límite de dispositivos</h1><p style="color:#475569;line-height:1.6;margin-bottom:24px">Ya tenés <strong>2 dispositivos</strong> conectados a tu cuenta.<br>Para usar SpineFlow acá, cerrá sesión en otro dispositivo.</p><button class="btn btn-primary" style="padding:14px 32px;border-radius:12px;font-size:1rem" onclick="location.reload()">Reintentar</button><br><button class="btn btn-light" style="margin-top:12px;padding:10px 24px;font-size:.9rem" id="btnLogoutDevice">Cerrar sesión acá</button></div></div>`;
@@ -527,6 +528,7 @@
     switch (state.view) {
       case 'dashboard': return dashboard(); case 'zone': return zonePage(); case 'pathology': return pathology();
       case 'exercise': return exercise(); case 'last': return lastPage(); case 'account': return accountPage();
+      case 'assistant': return assistantPage();
       // Nombres viejos (por si algún botón o link los usa todavía)
       case 'modules': return dashboard(); case 'progress': case 'calendar': return lastPage(); case 'favorites': return accountPage();
       default: return dashboard();
@@ -896,6 +898,174 @@
         <section class="card account-card"><h3>Sesión</h3><p class="muted">Salir de SpineFlow en este dispositivo.</p><button class="btn btn-light" data-logout>Cerrar sesión</button></section>
       </div>
       <div class="section-title" style="margin-top:24px"><h2>Mis ejercicios guardados</h2></div>${favs}`;
+  }
+
+  /* ══════════════════════════════════════
+     ASISTENTE SPINEFLOW (no diagnostica ni receta)
+     La conversación vive solo en la memoria de esta pantalla:
+     no se guarda en el teléfono ni en Supabase. El informe solo viaja para que lo lean.
+  ══════════════════════════════════════ */
+  const chat = { msgs: [], files: [], sending: false, remaining: null, draft: '' };
+  const AI_BIENVENIDA = '¡Hola! Soy el **Asistente SpineFlow**. Podés preguntarme sobre tus ejercicios, el dolor o la postura.\n\nTambién podés subir tu informe de resonancia, tomografía, radiografía o densitometría (una foto o un PDF) y te lo explico en criollo.\n\nNo diagnostico ni receto: eso lo hace tu médico.';
+  const AI_SUGERENCIAS = [
+    { t: '📄 Subí tu informe', file: true },
+    { t: '¿Es normal que me duela un poco al hacer los ejercicios?' },
+    { t: '¿Qué significa tener una protrusión discal?' }
+  ];
+  const AI_PDF_MAX = 2.5 * 1024 * 1024;
+  function escHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function aiFormat(text){
+    const bold = s => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    let html = '', para = [], list = [];
+    const flushP = () => { if (para.length) { html += '<p>' + bold(para.join('<br>')) + '</p>'; para = []; } };
+    const flushL = () => { if (list.length) { html += '<ul>' + list.map(i => '<li>' + bold(i) + '</li>').join('') + '</ul>'; list = []; } };
+    for (const raw of escHtml(text).split('\n')) {
+      const l = raw.trim();
+      const m = l.match(/^(?:[-•]|\*)\s+(.*)$/);
+      if (!l) { flushP(); flushL(); }
+      else if (m) { flushP(); list.push(m[1]); }
+      else { flushL(); para.push(l); }
+    }
+    flushP(); flushL();
+    return html;
+  }
+  function aiMsgsHtml(){
+    const bubbles = [`<div class="ai-msg ai-bot">${aiFormat(AI_BIENVENIDA)}</div>`];
+    for (const m of chat.msgs) {
+      if (m.role === 'user') {
+        const files = (m.files || []).map(n => `<span class="ai-filetag">📄 ${escHtml(n)}</span>`).join(' ');
+        bubbles.push(`<div class="ai-msg ai-user">${escHtml(m.text).replace(/\n/g, '<br>')}${files ? '<br>' + files : ''}</div>`);
+      } else {
+        bubbles.push(`<div class="ai-msg ai-bot${m.error ? ' ai-err' : ''}">${aiFormat(m.text)}</div>`);
+      }
+    }
+    if (chat.sending) bubbles.push('<div class="ai-msg ai-bot ai-typing">Leyendo y escribiendo…</div>');
+    return bubbles.join('');
+  }
+  function aiChipsHtml(){
+    if (chat.msgs.length) return '';
+    return AI_SUGERENCIAS.map((s, i) => `<button type="button" class="ai-chip" data-ai-chip="${i}">${escHtml(s.t)}</button>`).join('');
+  }
+  function aiFilesHtml(){
+    return chat.files.map((f, i) => `<span class="ai-file">📄 ${escHtml(f.name)}<button type="button" data-ai-rm="${i}" aria-label="Sacar archivo">✕</button></span>`).join('');
+  }
+  function aiFootText(){
+    const quedan = typeof chat.remaining === 'number' ? ` Te quedan <strong>${chat.remaining}</strong> mensajes hoy.` : '';
+    return `No reemplaza la consulta con tu médico. Si tenés pérdida de fuerza, problemas para orinar o fiebre con dolor de espalda, andá hoy a una guardia.${quedan}`;
+  }
+  function assistantPage(){
+    const head = `<div class="page-head"><div><p class="eyebrow">Asistente SpineFlow</p><h1>Asistente SpineFlow <span class="ai-tag">(no diagnostica ni receta)</span></h1><p>Preguntale sobre tus ejercicios y tu dolor, o subí tu informe y te lo explica en criollo.</p></div></div>`;
+    if (!state.premium) {
+      return head + `<section class="card ai-locked"><span class="pill pill-premium">Premium</span><h3>El Asistente es parte de SpineFlow Premium</h3><p class="muted">Con Premium podés hacerle preguntas sobre tus ejercicios y tu dolor, y subir tu informe de resonancia o densitometría para que te lo explique en palabras simples.</p><button class="btn btn-gold" data-premium>Ver Premium</button></section>`;
+    }
+    return head + `<section class="card ai-chat">
+      <div class="ai-notice">🔒 SpineFlow no guarda tu informe: lo leemos solo para explicártelo. Esta conversación se borra al cerrar o recargar la app.</div>
+      <div class="ai-msgs" id="aiMsgs" aria-live="polite">${aiMsgsHtml()}</div>
+      <div class="ai-chips" id="aiChips">${aiChipsHtml()}</div>
+      <div class="ai-files" id="aiFiles">${aiFilesHtml()}</div>
+      <form class="ai-form" id="aiForm">
+        <button type="button" class="btn btn-light ai-attach" id="aiAttach" title="Subir informe (foto o PDF)" aria-label="Subir informe">📎</button>
+        <input type="file" id="aiFile" accept="image/*,application/pdf" multiple hidden>
+        <textarea id="aiInput" rows="1" maxlength="4000" placeholder="Escribí tu pregunta o pegá el texto de tu informe">${escHtml(chat.draft)}</textarea>
+        <button type="submit" class="btn btn-primary ai-send" id="aiSend"${chat.sending ? ' disabled' : ''}>Enviar</button>
+      </form>
+      <p class="ai-foot muted" id="aiFoot">${aiFootText()}</p>
+      <p class="ai-foot muted">Si tu informe tiene varias páginas, mandá hasta 3 fotos juntas o un PDF.</p>
+    </section>`;
+  }
+  function aiRefresh(scrollToLast){
+    const box = $('#aiMsgs'); if (!box) return;
+    box.innerHTML = aiMsgsHtml();
+    const chips = $('#aiChips'); if (chips) chips.innerHTML = aiChipsHtml();
+    const files = $('#aiFiles'); if (files) files.innerHTML = aiFilesHtml();
+    const foot = $('#aiFoot'); if (foot) foot.innerHTML = aiFootText();
+    const send = $('#aiSend'); if (send) send.disabled = chat.sending;
+    bindAssistantDynamic();
+    if (scrollToLast) box.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function aiAutosize(el){ el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 160) + 'px'; }
+  function aiReadFile(file){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+  async function aiCompress(file){
+    const url = await aiReadFile(file);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+  }
+  async function aiAddFiles(list){
+    for (const f of list) {
+      const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+      if (isPdf) {
+        if (chat.files.length) { toast('El PDF va solo: mandá las fotos en otro mensaje'); continue; }
+        if (f.size > AI_PDF_MAX) { toast('El PDF pesa más de 2,5 MB. Probá sacándole fotos a las páginas.'); continue; }
+        try { chat.files = [{ name: f.name || 'informe.pdf', media_type: 'application/pdf', data: (await aiReadFile(f)).split(',')[1] }]; }
+        catch { toast('No pudimos leer ese PDF.'); }
+        continue;
+      }
+      if (!(f.type || '').startsWith('image/')) { toast('Subí una foto o un PDF'); continue; }
+      if (chat.files.some(x => x.media_type === 'application/pdf')) { toast('Mandá el PDF solo, y las fotos en otro mensaje'); continue; }
+      if (chat.files.length >= 3) { toast('Hasta 3 fotos por mensaje'); break; }
+      try { chat.files.push({ name: f.name || 'foto.jpg', media_type: 'image/jpeg', data: await aiCompress(f) }); }
+      catch { toast('No pudimos leer esa foto. Probá con una captura de pantalla.'); }
+    }
+    aiRefresh();
+  }
+  async function aiSend(presetText){
+    if (chat.sending) return;
+    const input = $('#aiInput');
+    let text = (typeof presetText === 'string' ? presetText : (input?.value || '')).trim();
+    if (!text && !chat.files.length) return;
+    if (!text) text = 'Te subo mi informe. ¿Me lo explicás?';
+    const files = chat.files; chat.files = [];
+    const mine = { role: 'user', text, files: files.map(f => f.name) };
+    chat.msgs.push(mine);
+    chat.draft = ''; if (input) { input.value = ''; aiAutosize(input); }
+    chat.sending = true; aiRefresh(true);
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const token = session?.access_token;
+      if (!token) throw new Error('Tu sesión venció. Cerrá sesión y volvé a entrar.');
+      const history = chat.msgs.filter(m => !m.error).map(m => ({
+        role: m.role,
+        text: m.text + (m !== mine && m.files && m.files.length ? '\n\n[El paciente adjuntó su informe en este mensaje]' : '')
+      }));
+      const r = await fetch('/api/asistente', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ messages: history, attachments: files.map(f => ({ media_type: f.media_type, data: f.data })) })
+      });
+      let data = {}; try { data = await r.json(); } catch {}
+      if (typeof data.remaining === 'number') chat.remaining = data.remaining;
+      if (r.status === 413) throw new Error('El archivo es muy pesado. Probá con una foto más liviana o pegá el texto.');
+      if (!r.ok || !data.reply) throw new Error(data.error || 'El asistente tuvo un problema. Probá de nuevo en un rato.');
+      chat.msgs.push({ role: 'assistant', text: data.reply });
+    } catch (e) {
+      const msg = (e instanceof TypeError) ? 'No pudimos conectarnos. Revisá tu internet y probá de nuevo.' : (e?.message || 'El asistente tuvo un problema. Probá de nuevo en un rato.');
+      chat.msgs.push({ role: 'assistant', text: msg, error: true });
+    } finally {
+      chat.sending = false; aiRefresh(true);
+    }
+  }
+  function bindAssistantDynamic(){
+    document.querySelectorAll('[data-ai-chip]').forEach(b => b.onclick = () => {
+      const s = AI_SUGERENCIAS[parseInt(b.dataset.aiChip)];
+      if (s.file) $('#aiFile')?.click(); else aiSend(s.t);
+    });
+    document.querySelectorAll('[data-ai-rm]').forEach(b => b.onclick = () => { chat.files.splice(parseInt(b.dataset.aiRm), 1); aiRefresh(); });
+  }
+  function bindAssistant(){
+    const form = $('#aiForm'); if (!form) return;
+    const input = $('#aiInput'), file = $('#aiFile');
+    form.onsubmit = e => { e.preventDefault(); aiSend(); };
+    $('#aiAttach').onclick = () => file.click();
+    file.onchange = async () => { const list = [...file.files]; file.value = ''; await aiAddFiles(list); };
+    input.addEventListener('input', () => { chat.draft = input.value; aiAutosize(input); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); aiSend(); }
+    });
+    aiAutosize(input);
+    bindAssistantDynamic();
   }
 
   /* ══════════════════════════════════════
