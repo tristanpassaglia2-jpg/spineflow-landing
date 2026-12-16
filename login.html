@@ -421,6 +421,9 @@ document.addEventListener('keydown', function(e) {
 (async function init() {
   const { data: { session } } = await sb.auth.getSession();
   if (session?.user) {
+    // Si ya tenía sesión y vino del QR con código pendiente, ir a activarlo (antes se quedaba acá)
+    const pending = localStorage.getItem('sf_pending_code');
+    if (pending) { window.location.href = '/activar?code=' + encodeURIComponent(pending); return; }
     showLoggedView(session.user);
   }
 })();
