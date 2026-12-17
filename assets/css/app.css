@@ -220,3 +220,43 @@ body.dark .ai-chip,body.dark .ai-form textarea{background:#0d2228;color:var(--in
 body.dark .ai-notice,body.dark .ai-file{background:#123038;color:#9fe3dc}
 body.dark .ai-err{background:#2a1712;border-color:#5a2e22;color:#f3b9a7}
 @media(max-width:780px){.ai-msg{max-width:94%}.ai-send{padding:12px 13px}.tab-item{font-size:11px}}
+
+/* ── Elegir nivel ANTES de empezar + dolor al terminar (16/12/2026) ── */
+.level-pick{display:grid;gap:8px;width:100%;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25)}
+.level-q2{font-size:15px;font-weight:700;opacity:.95}
+.level-row{display:flex;flex-wrap:wrap;gap:8px}
+.level-btn{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.55);padding:11px 14px;font-size:15px}
+.level-btn:hover{background:rgba(255,255,255,.24)}
+.level-brake{margin:0;font-size:14px;background:rgba(0,0,0,.18);border-radius:12px;padding:9px 12px}
+.today-count-line{margin:-6px 0 18px;color:var(--muted);font-weight:700}
+.pain-modal{text-align:center}
+.pain-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:16px}
+.pain-btn{border:0;border-radius:14px;min-height:52px;font-size:20px;font-weight:850;color:#fff;background:hsl(var(--pain-h),55%,40%);transition:transform .15s}
+.pain-btn:hover,.pain-btn:focus-visible{transform:scale(1.06);outline:3px solid var(--ink);outline-offset:1px}
+.pain-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.ex-safety{margin:0 0 14px;border:1px solid #f2d8ca;background:#fff7f2;border-radius:14px;padding:10px 14px;font-size:14px;color:#5b3a2a}
+.ex-safety summary{cursor:pointer;font-weight:750;color:var(--warn)}
+.ex-safety p{margin:8px 0 0}
+body.dark .ex-safety{background:#2a1d17;border-color:#5a3a2a;color:#f0d8c8}
+@media(max-width:480px){.level-row{flex-direction:column}.level-btn{width:100%}.pain-grid{grid-template-columns:repeat(4,1fr)}}
+
+/* ── Asistente SpineFlow: cara de la profe al lado de cada respuesta (16/12/2026) ── */
+.ai-face{display:block;width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#dcebe8 url('../../media/coach/mi-profe.webp') 51% 10%/320% auto no-repeat;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(4,35,41,.14)}
+.ai-face-lg{width:64px;height:64px;flex-basis:64px;box-shadow:0 0 0 3px #fff,0 6px 18px rgba(4,35,41,.16)}
+.ai-head{display:flex;align-items:center;gap:14px}
+.ai-row{display:flex;align-items:flex-end;gap:8px;justify-self:start;max-width:92%;scroll-margin-top:90px}
+.ai-row .ai-msg{max-width:none;min-width:0}
+body.dark .ai-face{box-shadow:0 0 0 2px #0d2228,0 2px 8px rgba(0,0,0,.35)}
+@media(max-width:780px){.ai-row{max-width:100%}.ai-face{width:30px;height:30px;flex-basis:30px}.ai-face-lg{width:56px;height:56px;flex-basis:56px}.ai-head{align-items:flex-start}}
+
+/* ── Asistente SpineFlow: dictado por voz 🎤 (16/12/2026) ── */
+.ai-form.has-mic{grid-template-columns:auto auto 1fr auto}
+.ai-mic{padding:11px 13px;font-size:1.1rem}
+.ai-mic.on{background:#c0392b;border-color:#c0392b;color:#fff;animation:aiPulse 1.4s ease-in-out infinite}
+.ai-listening{display:flex;align-items:center;gap:8px;background:#fff5f2;border:1px solid #f3c9bd;color:#8a3b25;border-radius:14px;padding:9px 13px;font-size:.88rem;font-weight:650}
+.ai-listening[hidden]{display:none}
+.ai-rec-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#c0392b;animation:aiPulse 1.4s ease-in-out infinite}
+@keyframes aiPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}50%{box-shadow:0 0 0 8px rgba(192,57,43,0)}}
+body.dark .ai-listening{background:#2a1712;border-color:#5a2e22;color:#f3b9a7}
+@media(max-width:480px){.ai-form.has-mic{gap:6px}.ai-attach,.ai-mic{padding:10px 11px}.ai-send{padding:12px 11px}}
+@media(prefers-reduced-motion:reduce){.ai-mic.on,.ai-rec-dot{animation:none}}
