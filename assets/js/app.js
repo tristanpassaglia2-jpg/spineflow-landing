@@ -435,7 +435,7 @@
     if (!state.user) { state.view = 'login'; return renderLogin(); }
     if (state.deviceBlocked) return renderDeviceBlocked();
     app.innerHTML = shell(page()); bindShell(); bindPage();
-    if (state.view === 'assistant') bindAssistant();
+    if (state.view === 'assistant') bindAssistant(); else if (chat.listening) aiMicStop();
   }
   function renderDeviceBlocked() {
     app.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f0fafa"><div style="background:#fff;border-radius:20px;box-shadow:0 8px 32px rgba(0,128,128,0.10);max-width:480px;width:100%;text-align:center;padding:48px 32px"><div style="width:64px;height:64px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:1.8rem">⚠️</div><h1 style="font-size:1.4rem;color:#92400e;margin-bottom:12px">Límite de dispositivos</h1><p style="color:#475569;line-height:1.6;margin-bottom:24px">Ya tenés <strong>2 dispositivos</strong> conectados a tu cuenta.<br>Para usar SpineFlow acá, cerrá sesión en otro dispositivo.</p><button class="btn btn-primary" style="padding:14px 32px;border-radius:12px;font-size:1rem" onclick="location.reload()">Reintentar</button><br><button class="btn btn-light" style="margin-top:12px;padding:10px 24px;font-size:.9rem" id="btnLogoutDevice">Cerrar sesión acá</button></div></div>`;
@@ -637,6 +637,28 @@
   }
   // Número de sesión dentro de su semana ("Sesión 1 de 3"), más claro que el número corrido
   function sesLabel(x) { return `Semana ${x.week.number} · Sesión ${x.week.sessions.indexOf(x.session) + 1} de ${x.week.sessions.length}`; }
+  /* Tarjeta de arranque: Seguir / Más suave / Más exigente ANTES de empezar.
+     Así el que está entrenado saltea lo básico y el que viene costando baja un escalón.
+     Más exigente se apaga si el último dolor (marcado al terminar una sesión) fue 7 o más. */
+  function levelCard(pid, program, context) {
+    const pos = nextSessionInfo(program);
+    const next = sessionAt(program, pos.wi, pos.si);
+    if (!next) return '';
+    const first = !program.weeks.some(w => w.sessions.some(s => isSessionCompleted(s.id)));
+    const easierS = pos.wi > 0 ? sessionAt(program, pos.wi - 1, pos.si) : null;
+    const harderS = pos.wi < program.weeks.length - 1 ? sessionAt(program, pos.wi + 1, pos.si) : null;
+    const lp = lastPain(pid);
+    const brakeOn = lp !== null && lp >= 7;
+    const kicker = pos.finished ? 'Terminaste el programa. Podés repetir' : (first ? 'Tu primera sesión' : (context === 'last' ? 'Seguí con lo que venías' : 'Hoy te toca'));
+    const mainLabel = pos.finished ? 'Repetir' : (first ? 'Empezar' : 'Continuar');
+    const question = first ? '¿Ya entrenás y esto te va a quedar fácil? Podés arrancar más arriba.' : '¿Cómo venís? Elegí antes de empezar.';
+    const side = [];
+    if (easierS) side.push(sessionButton(pid, easierS.week, easierS.session, `◀ Más suave · Semana ${easierS.week.number}`, 'level-btn'));
+    if (harderS && !brakeOn) side.push(sessionButton(pid, harderS.week, harderS.session, `Más exigente · Semana ${harderS.week.number} ▶`, 'level-btn'));
+    const brake = harderS && brakeOn ? `<p class="level-brake">Más exigente está apagado: tu último dolor fue ${lp}. Con 7 o más, mejor no subir hasta que baje.</p>` : '';
+    const levels = (side.length || brake) ? `<div class="level-pick"><span class="level-q2">${question}</span>${side.length ? `<div class="level-row">${side.join('')}</div>` : ''}${brake}</div>` : '';
+    return `<section class="card today-card"><span class="today-kicker">${kicker}</span><strong class="today-title">${sesLabel(next)} · ${next.session.duration_min} min</strong><span class="today-sub">${next.session.title}</span>${sessionButton(pid, next.week, next.session, mainLabel, 'btn-light today-btn')}${levels}</section>`;
+  }
   function lastPain(pathId) { const e = (state.painLog || {})[pathId]; return e && e.length ? e[e.length - 1].score : null; }
   function streakDays() {
     const daySet = new Set(state.history.map(h => { const d = new Date(h.at); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }));
@@ -750,7 +772,7 @@
     const doneCount = program.weeks.reduce((n,w)=>n+w.sessions.filter(s=>isSessionCompleted(s.id)).length, 0);
     const pos = nextSessionInfo(program);
     const next = sessionAt(program, pos.wi, pos.si);
-    const todayCard = next ? `<section class="card today-card"><span class="today-kicker">${pos.finished ? 'Terminaste el programa. Podés repetir' : 'Hoy te toca'}</span><strong class="today-title">${sesLabel(next)} · ${next.session.duration_min} min</strong><span class="today-sub">${next.session.title}</span>${sessionButton(path.id, next.week, next.session, pos.finished ? 'Repetir sesión' : 'Empezar sesión', 'btn-light today-btn')}<span class="today-count">Llevás ${doneCount} de ${totalSessions} sesiones</span></section>` : '';
+    const todayCard = levelCard(path.id, program, 'program') + (next ? `<p class="today-count-line">Llevás ${doneCount} de ${totalSessions} sesiones</p>` : '');
     const weeksHtml = program.weeks.map((w,wi) => {
       const prevDone = wi === 0 || weekCompleted(program.weeks[wi-1]);
       const sessionsHtml = w.sessions.map(s => {
@@ -829,6 +851,7 @@
       <section class="card exercise-main">
         <div class="exercise-title-row"><div><p class="eyebrow">${eyebrow}</p><h1>${ex.name}</h1></div><button class="btn btn-light" data-favorite>${fav?'♥ Guardado':'♡ Favorito'}</button></div>
         <div class="ex-dose">${ex.level?`<span class="pill">${ex.level}</span>`:''}${doseChips.map(d=>`<span class="ex-dose-main">🔁 ${d}</span>`).join('')}</div>
+        <details class="ex-safety"><summary>⚠ Frená y pedí ayuda si tenés dolor en el pecho, falta de aire, mareo o debilidad repentina.</summary><p>Frená ante dolor u opresión en el pecho, falta de aire intensa o desproporcionada, mareo, sensación de desmayo, confusión, palpitaciones con malestar, debilidad repentina, pérdida de equilibrio o agotamiento extremo.</p><p>Sentate o recostate en un lugar seguro, no continúes la rutina, avisá a un familiar o persona cercana y solicitá asistencia médica de emergencia si los síntomas son intensos o no mejoran rápidamente.</p></details>
         <div class="ph-card">${photosHTML}</div>
         <h2 class="ex-h2">Cómo se hace</h2>
         <p class="ex-sub">Tocá <b>Empezar</b> y te leo cada paso en voz alta. El paso que estoy diciendo se pinta de verde. También podés tocar cualquier paso para escucharlo.</p>
@@ -855,28 +878,14 @@
     const pos = nextSessionInfo(program);
     const next = sessionAt(program, pos.wi, pos.si);
     if (!next) return dashboard();
-    const easier = pos.wi > 0 ? sessionAt(program, pos.wi - 1, pos.si) : null;
-    const harder = pos.wi < program.weeks.length - 1 ? sessionAt(program, pos.wi + 1, pos.si) : null;
     const pain = lastPain(pid);
-    const tooMuchPain = pain !== null && pain >= 7;
     const lastAt = state.history.length ? Math.max(...state.history.map(h => h.at)) : null;
-    const meta = [whenText(lastAt) ? 'Último ejercicio: ' + whenText(lastAt) : '', pain !== null ? `dolor ${pain} la última vez` : ''].filter(Boolean).join(' · ');
-    const choice = (s, title, cls) => `<div class="level-box ${cls}"><strong>${title}</strong><span class="muted">${sesLabel(s)} · ${s.week.title}</span>${sessionButton(pid, s.week, s.session, 'Hacer esta', 'btn-light')}</div>`;
-    let levels = '';
-    if (easier || harder) {
-      const easierHtml = easier ? choice(easier, 'Más suave', 'level-easy') : '';
-      let harderHtml = '';
-      if (harder) harderHtml = tooMuchPain
-        ? `<div class="level-box level-hard level-off"><strong>Más exigente</strong><span class="muted">La última vez marcaste dolor ${pain}. Con 7 o más, mejor no subir hasta que baje.</span></div>`
-        : choice(harder, 'Más exigente', 'level-hard');
-      levels = `<p class="level-q">¿Te quedó liviano o te costó?</p><div class="level-grid">${easierHtml}${harderHtml}</div>`;
-    }
+    const meta = [whenText(lastAt) ? 'Último ejercicio: ' + whenText(lastAt) : '', pain !== null ? `dolor ${pain} al terminar la última vez` : ''].filter(Boolean).join(' · ');
     const entries = (state.painLog || {})[pid] || [];
-    const painLine = entries.length >= 2 ? `Tu dolor en este programa: empezaste en <strong>${entries[0].score}</strong> y la última vez marcaste <strong>${entries[entries.length - 1].score}</strong>.` : '';
+    const painLine = entries.length >= 2 ? `Tu dolor al terminar: la primera vez marcaste <strong>${entries[0].score}</strong> y la última, <strong>${entries[entries.length - 1].score}</strong>.` : '';
     const streak = streakDays();
     return `<div class="page-head"><div><p class="eyebrow">Mi última sesión</p><h1>${plainName(pid)}</h1><p>${path.title}${meta ? ' · ' + meta : ''}</p></div></div>
-      <section class="card today-card"><span class="today-kicker">${pos.finished ? 'Terminaste el programa. Podés repetir' : 'Seguí con lo que venías'}</span><strong class="today-title">${sesLabel(next)} · ${next.session.duration_min} min</strong><span class="today-sub">${next.session.title}</span>${sessionButton(pid, next.week, next.session, pos.finished ? 'Repetir' : 'Continuar', 'btn-light today-btn')}</section>
-      ${levels}
+      ${levelCard(pid, program, 'last')}
       <section class="card last-summary"><p><strong>${state.completedSessions.length}</strong> sesión${state.completedSessions.length === 1 ? '' : 'es'} hecha${state.completedSessions.length === 1 ? '' : 's'} · <strong>${streak}</strong> día${streak === 1 ? '' : 's'} seguido${streak === 1 ? '' : 's'}</p>${painLine ? `<p>${painLine}</p>` : ''}</section>
       <div class="last-links"><button class="btn btn-ghost" data-open-path="${pid}">Ver todo el programa</button><button class="btn btn-ghost" data-view="dashboard">Elegir otra zona</button></div>`;
   }
@@ -905,9 +914,13 @@
      La conversación vive solo en la memoria de esta pantalla:
      no se guarda en el teléfono ni en Supabase. El informe solo viaja para que lo lean.
   ══════════════════════════════════════ */
-  const chat = { msgs: [], files: [], sending: false, remaining: null, draft: '' };
-  const AI_BIENVENIDA = '¡Hola! Soy el **Asistente SpineFlow**. Podés preguntarme sobre tus ejercicios, el dolor o la postura.\n\nTambién podés subir tu informe de resonancia, tomografía, radiografía o densitometría (una foto o un PDF) y te lo explico en criollo.\n\nNo diagnostico ni receto: eso lo hace tu médico.';
+  const chat = { msgs: [], files: [], sending: false, remaining: null, remainingDay: null, draft: '', listening: false };
+  // Dictado por voz del navegador (sin costo). Si el navegador no lo tiene, el botón 🎤 no aparece.
+  const AI_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  let aiRec = null;
+  const AI_BIENVENIDA = '¡Hola! Soy tu **Asistente SpineFlow**. Podés preguntarme sobre tus ejercicios, el dolor o la postura.\n\nTambién podés subir tu informe de resonancia, tomografía, radiografía o densitometría (una foto o un PDF) y te lo explico en criollo.' + (AI_SR ? '\n\nSi te resulta más cómodo, tocá el 🎤 y leeme tu informe en voz alta o preguntame hablando.' : '') + '\n\nNo diagnostico ni receto: eso lo hace tu médico.';
   const AI_SUGERENCIAS = [
+    ...(AI_SR ? [{ t: '🎤 Leeme tu informe en voz alta', mic: true }] : []),
     { t: '📄 Subí tu informe', file: true },
     { t: '¿Es normal que me duela un poco al hacer los ejercicios?' },
     { t: '¿Qué significa tener una protrusión discal?' }
@@ -930,16 +943,17 @@
     return html;
   }
   function aiMsgsHtml(){
-    const bubbles = [`<div class="ai-msg ai-bot">${aiFormat(AI_BIENVENIDA)}</div>`];
+    const bot = (html, cls = '') => `<div class="ai-row"><span class="ai-face" aria-hidden="true"></span><div class="ai-msg ai-bot${cls}">${html}</div></div>`;
+    const bubbles = [bot(aiFormat(AI_BIENVENIDA))];
     for (const m of chat.msgs) {
       if (m.role === 'user') {
         const files = (m.files || []).map(n => `<span class="ai-filetag">📄 ${escHtml(n)}</span>`).join(' ');
         bubbles.push(`<div class="ai-msg ai-user">${escHtml(m.text).replace(/\n/g, '<br>')}${files ? '<br>' + files : ''}</div>`);
       } else {
-        bubbles.push(`<div class="ai-msg ai-bot${m.error ? ' ai-err' : ''}">${aiFormat(m.text)}</div>`);
+        bubbles.push(bot(aiFormat(m.text), m.error && !m.soft ? ' ai-err' : ''));
       }
     }
-    if (chat.sending) bubbles.push('<div class="ai-msg ai-bot ai-typing">Leyendo y escribiendo…</div>');
+    if (chat.sending) bubbles.push(bot('Leyendo y escribiendo…', ' ai-typing'));
     return bubbles.join('');
   }
   function aiChipsHtml(){
@@ -950,23 +964,29 @@
     return chat.files.map((f, i) => `<span class="ai-file">📄 ${escHtml(f.name)}<button type="button" data-ai-rm="${i}" aria-label="Sacar archivo">✕</button></span>`).join('');
   }
   function aiFootText(){
-    const quedan = typeof chat.remaining === 'number' ? ` Te quedan <strong>${chat.remaining}</strong> mensajes hoy.` : '';
+    let quedan = ' Tenés 30 consultas por mes (hasta 5 por día).';
+    if (typeof chat.remaining === 'number') {
+      quedan = ` Te quedan <strong>${chat.remaining}</strong> consultas este mes.`;
+      if (typeof chat.remainingDay === 'number' && chat.remainingDay < chat.remaining) quedan += ` Hoy te quedan ${chat.remainingDay}.`;
+    }
     return `No reemplaza la consulta con tu médico. Si tenés pérdida de fuerza, problemas para orinar o fiebre con dolor de espalda, andá hoy a una guardia.${quedan}`;
   }
   function assistantPage(){
-    const head = `<div class="page-head"><div><p class="eyebrow">Asistente SpineFlow</p><h1>Asistente SpineFlow <span class="ai-tag">(no diagnostica ni receta)</span></h1><p>Preguntale sobre tus ejercicios y tu dolor, o subí tu informe y te lo explica en criollo.</p></div></div>`;
+    const head = `<div class="page-head"><div class="ai-head"><span class="ai-face ai-face-lg" role="img" aria-label="Tu Asistente SpineFlow"></span><div><p class="eyebrow">Tu asistente</p><h1>Asistente SpineFlow <span class="ai-tag">(no diagnostica ni receta)</span></h1><p>Preguntale sobre tus ejercicios y tu dolor, o subí tu informe y te lo explica en criollo.</p></div></div></div>`;
     if (!state.premium) {
-      return head + `<section class="card ai-locked"><span class="pill pill-premium">Premium</span><h3>El Asistente es parte de SpineFlow Premium</h3><p class="muted">Con Premium podés hacerle preguntas sobre tus ejercicios y tu dolor, y subir tu informe de resonancia o densitometría para que te lo explique en palabras simples.</p><button class="btn btn-gold" data-premium>Ver Premium</button></section>`;
+      return head + `<section class="card ai-locked"><span class="pill pill-premium">Premium</span><h3>La Asistente es parte de SpineFlow Premium</h3><p class="muted">Con Premium podés hacerle preguntas sobre tus ejercicios y tu dolor, y subir tu informe de resonancia o densitometría para que te lo explique en palabras simples.</p><button class="btn btn-gold" data-premium>Ver Premium</button></section>`;
     }
     return head + `<section class="card ai-chat">
       <div class="ai-notice">🔒 SpineFlow no guarda tu informe: lo leemos solo para explicártelo. Esta conversación se borra al cerrar o recargar la app.</div>
       <div class="ai-msgs" id="aiMsgs" aria-live="polite">${aiMsgsHtml()}</div>
       <div class="ai-chips" id="aiChips">${aiChipsHtml()}</div>
       <div class="ai-files" id="aiFiles">${aiFilesHtml()}</div>
-      <form class="ai-form" id="aiForm">
-        <button type="button" class="btn btn-light ai-attach" id="aiAttach" title="Subir informe (foto o PDF)" aria-label="Subir informe">📎</button>
+      <div class="ai-listening" id="aiListen"${chat.listening ? '' : ' hidden'}><span class="ai-rec-dot"></span>Te escucho. Leé tu informe o hacé tu pregunta, y tocá ⏹ cuando termines. Revisá el texto antes de enviar.</div>
+      <form class="ai-form${AI_SR ? ' has-mic' : ''}" id="aiForm">
+        <button type="button" class="btn btn-light ai-attach" id="aiAttach" title="Subir informe (foto o PDF)" aria-label="Subir informe">📎</button>${AI_SR ? `
+        <button type="button" class="btn btn-light ai-mic${chat.listening ? ' on' : ''}" id="aiMic" title="Dictar con la voz" aria-label="${chat.listening ? 'Terminar de dictar' : 'Dictar con la voz'}" aria-pressed="${chat.listening}">${chat.listening ? '⏹' : '🎤'}</button>` : ''}
         <input type="file" id="aiFile" accept="image/*,application/pdf" multiple hidden>
-        <textarea id="aiInput" rows="1" maxlength="4000" placeholder="Escribí tu pregunta o pegá el texto de tu informe">${escHtml(chat.draft)}</textarea>
+        <textarea id="aiInput" rows="1" maxlength="4000" placeholder="${AI_SR ? 'Escribí, dictá con 🎤 o pegá tu informe' : 'Escribí tu pregunta o pegá el texto de tu informe'}">${escHtml(chat.draft)}</textarea>
         <button type="submit" class="btn btn-primary ai-send" id="aiSend"${chat.sending ? ' disabled' : ''}>Enviar</button>
       </form>
       <p class="ai-foot muted" id="aiFoot">${aiFootText()}</p>
@@ -1013,6 +1033,7 @@
   }
   async function aiSend(presetText){
     if (chat.sending) return;
+    aiMicStop();
     const input = $('#aiInput');
     let text = (typeof presetText === 'string' ? presetText : (input?.value || '')).trim();
     if (!text && !chat.files.length) return;
@@ -1037,20 +1058,67 @@
       });
       let data = {}; try { data = await r.json(); } catch {}
       if (typeof data.remaining === 'number') chat.remaining = data.remaining;
+      if (typeof data.remaining_day === 'number') chat.remainingDay = data.remaining_day;
+      if (r.status === 429 && data.error) { chat.msgs.push({ role: 'assistant', text: data.error, error: true, soft: true }); return; }
       if (r.status === 413) throw new Error('El archivo es muy pesado. Probá con una foto más liviana o pegá el texto.');
-      if (!r.ok || !data.reply) throw new Error(data.error || 'El asistente tuvo un problema. Probá de nuevo en un rato.');
+      if (!r.ok || !data.reply) throw new Error(data.error || 'La asistente tuvo un problema. Probá de nuevo en un rato.');
       chat.msgs.push({ role: 'assistant', text: data.reply });
     } catch (e) {
-      const msg = (e instanceof TypeError) ? 'No pudimos conectarnos. Revisá tu internet y probá de nuevo.' : (e?.message || 'El asistente tuvo un problema. Probá de nuevo en un rato.');
+      const msg = (e instanceof TypeError) ? 'No pudimos conectarnos. Revisá tu internet y probá de nuevo.' : (e?.message || 'La asistente tuvo un problema. Probá de nuevo en un rato.');
       chat.msgs.push({ role: 'assistant', text: msg, error: true });
     } finally {
       chat.sending = false; aiRefresh(true);
     }
   }
+  function aiMicUi(){
+    const b = $('#aiMic');
+    if (b) { b.classList.toggle('on', chat.listening); b.textContent = chat.listening ? '⏹' : '🎤'; b.setAttribute('aria-pressed', String(chat.listening)); b.setAttribute('aria-label', chat.listening ? 'Terminar de dictar' : 'Dictar con la voz'); }
+    const l = $('#aiListen'); if (l) l.hidden = !chat.listening;
+  }
+  function aiMicStop(){
+    if (!chat.listening && !aiRec) return;
+    chat.listening = false;
+    const r = aiRec; aiRec = null;
+    if (r) { try { r.stop(); } catch {} }
+    aiMicUi();
+  }
+  function aiMicToggle(){
+    if (!AI_SR) return;
+    if (chat.listening) return aiMicStop();
+    if (!$('#aiInput')) return;
+    let rec;
+    try { rec = new AI_SR(); } catch { toast('Tu navegador no permite dictar. Usá el micrófono del teclado.'); return; }
+    rec.lang = 'es-AR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    // Cada tramo de voz se agrega al final de lo que ya está escrito.
+    let base = '', heard = false;
+    const startTramo = () => { const v = $('#aiInput')?.value || ''; base = v && !/\s$/.test(v) ? v + ' ' : v; heard = false; };
+    rec.onresult = e => {
+      const input = $('#aiInput'); if (!input) return aiMicStop();
+      let txt = '';
+      for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+      heard = heard || txt.trim().length > 0;
+      input.value = (base + txt).slice(0, 4000); chat.draft = input.value; aiAutosize(input);
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Para dictar, permití el micrófono en tu navegador.');
+      else if (e.error === 'network') toast('El dictado necesita internet. Probá de nuevo.');
+      else if (e.error === 'no-speech' && !heard) toast('No te escuché. Tocá 🎤 y probá de nuevo.');
+      if (e.error !== 'no-speech' && e.error !== 'aborted') { chat.listening = false; }
+    };
+    rec.onend = () => {
+      // Si sigue escuchando y en este tramo habló, arranca otro tramo para que pueda leer el informe entero.
+      if (chat.listening && aiRec === rec && heard && $('#aiInput')) { startTramo(); try { rec.start(); return; } catch {} }
+      if (aiRec === rec) { aiRec = null; chat.listening = false; aiMicUi(); }
+    };
+    aiRec = rec; chat.listening = true; startTramo();
+    try { rec.start(); } catch { aiRec = null; chat.listening = false; toast('No pudimos usar el micrófono. Probá de nuevo.'); }
+    aiMicUi();
+    $('#aiInput')?.focus({ preventScroll: true });
+  }
   function bindAssistantDynamic(){
     document.querySelectorAll('[data-ai-chip]').forEach(b => b.onclick = () => {
       const s = AI_SUGERENCIAS[parseInt(b.dataset.aiChip)];
-      if (s.file) $('#aiFile')?.click(); else aiSend(s.t);
+      if (s.mic) aiMicToggle(); else if (s.file) $('#aiFile')?.click(); else aiSend(s.t);
     });
     document.querySelectorAll('[data-ai-rm]').forEach(b => b.onclick = () => { chat.files.splice(parseInt(b.dataset.aiRm), 1); aiRefresh(); });
   }
@@ -1059,6 +1127,7 @@
     const input = $('#aiInput'), file = $('#aiFile');
     form.onsubmit = e => { e.preventDefault(); aiSend(); };
     $('#aiAttach').onclick = () => file.click();
+    const micBtn = $('#aiMic'); if (micBtn) micBtn.onclick = aiMicToggle;
     file.onchange = async () => { const list = [...file.files]; file.value = ''; await aiAddFiles(list); };
     input.addEventListener('input', () => { chat.draft = input.value; aiAutosize(input); });
     input.addEventListener('keydown', e => {
@@ -1119,46 +1188,30 @@
     state.sessionIndex = 0;
     state.currentSession = session;
     state.currentWeek = week;
-    showEvaModal(() => {
-      const firstExId = state.sessionQueue[0];
-      go('exercise', { currentExercise: firstExId, phase: 0, seconds: 30 });
-    });
+    // Sin ventana de dolor al empezar: entra directo al primer ejercicio (el dolor se pregunta al terminar)
+    go('exercise', { currentExercise: state.sessionQueue[0], phase: 0, seconds: 30 });
   }
 
-  /* ══════ DIARIO EVA (escala visual analógica de dolor) ══════ */
-  function showEvaModal(onDone) {
-    const path = state.currentPath || '';
-    let score = 5;
+  /* ══════ DOLOR AL TERMINAR LA SESIÓN (un toque, se guarda en pain_log como antes) ══════ */
+  function askPainAfter(pathId, onDone) {
     const layer = document.createElement('div'); layer.className = 'modal-layer';
-    layer.innerHTML = '<div class="modal eva-modal">'
-      + '<h2>\u00bfC\u00f3mo est\u00e1 tu dolor hoy?</h2>'
-      + '<p class="muted">Desliz\u00e1 para marcar tu nivel de dolor antes de empezar.</p>'
-      + '<div class="eva-scale">'
-      + '<div class="eva-labels"><span>\ud83d\ude0a Sin dolor</span><span>\ud83d\ude23 M\u00e1ximo dolor</span></div>'
-      + '<input type="range" min="0" max="10" value="5" class="eva-slider" id="evaSlider">'
-      + '<div class="eva-value" id="evaValue"><span class="eva-number">5</span><span class="eva-label">/10</span></div>'
-      + '</div>'
-      + '<div class="eva-safety"><strong>\u26a0 Deten\u00e9 la rutina y ped\u00ed ayuda</strong>'
-      + '<p>Fren\u00e1 ante dolor u opresi\u00f3n en el pecho, falta de aire intensa o desproporcionada, mareo, sensaci\u00f3n de desmayo, confusi\u00f3n, palpitaciones con malestar, debilidad repentina, p\u00e9rdida de equilibrio o agotamiento extremo.</p>'
-      + '<p>Sentate o recostate en un lugar seguro, no contin\u00faes la rutina, avis\u00e1 a un familiar o persona cercana y solicit\u00e1 asistencia m\u00e9dica de emergencia si los s\u00edntomas son intensos o no mejoran r\u00e1pidamente.</p></div>'
-      + '<div class="modal-actions">'
-      + '<button class="btn btn-primary" id="evaConfirm">Guardar dolor y empezar</button>'
-      + '<button class="btn btn-light" id="evaSkip">Empezar sin registrar</button>'
-      + '</div></div>';
+    const btns = Array.from({ length: 11 }, (_, n) => `<button class="pain-btn" data-pain="${n}" style="--pain-h:${Math.round(150 - n * 15)}" aria-label="Dolor ${n} de 10">${n}</button>`).join('');
+    layer.innerHTML = `<div class="modal pain-modal" role="dialog" aria-modal="true" aria-labelledby="painTitle">
+      <h2 id="painTitle">¿Cómo te quedó el dolor?</h2>
+      <p class="muted">Tocá un número. 0 es nada de dolor y 10 el peor dolor.</p>
+      <div class="pain-grid">${btns}</div>
+      <div class="pain-ends"><span>Nada</span><span>El peor</span></div>
+      <div class="modal-actions"><button class="btn btn-ghost" data-pain-skip>Prefiero no marcar</button></div>
+    </div>`;
     document.body.append(layer);
-    const slider = layer.querySelector('#evaSlider');
-    const numEl = layer.querySelector('.eva-number');
-    slider.oninput = () => { score = Number(slider.value); numEl.textContent = score; };
-    layer.querySelector('#evaConfirm').onclick = async () => {
+    layer.querySelectorAll('[data-pain]').forEach(b => b.onclick = async () => {
+      const score = Number(b.dataset.pain);
       layer.remove();
-      if (state.user) {
-        try { await sb.from('pain_log').insert({ user_id: state.user.id, pathology_id: path, score }); } catch {}
-      }
-      if (!state.painLog[path]) state.painLog[path] = [];
-      state.painLog[path].push({ score, created_at: new Date().toISOString() });
-      onDone();
-    };
-    layer.querySelector('#evaSkip').onclick = () => { layer.remove(); onDone(); };
+      if (state.user && pathId) { try { await sb.from('pain_log').insert({ user_id: state.user.id, pathology_id: pathId, score }); } catch {} }
+      if (pathId) { if (!state.painLog[pathId]) state.painLog[pathId] = []; state.painLog[pathId].push({ score, created_at: new Date().toISOString() }); }
+      onDone(score);
+    });
+    layer.querySelector('[data-pain-skip]').onclick = () => { layer.remove(); onDone(null); };
   }
 
   async function loadPainLog() {
@@ -1414,10 +1467,16 @@
           if (state.user) { try { await saveProfile({ completed_sessions: state.completedSessions }); } catch {} }
         }
         state.sessionQueue = []; state.sessionIndex = 0; state.currentSession = null; state.currentWeek = null;
-        showSessionModal('✅ ¡Sesión completada!', 'Buen trabajo. Descansá y volvé mañana para la próxima.<br><br>¿Conocés a alguien con el mismo problema? Pasale SpineFlow: puede empezar gratis.', [
-          {text: 'Volver al programa', primary: true, action: () => go('pathology')},
-          {text: '💬 Compartí SpineFlow', share: true, action: () => { go('pathology'); openShare(); }}
-        ]);
+        askPainAfter(state.currentPath, (score) => {
+          const high = score !== null && score >= 7;
+          const msg = high
+            ? 'Marcaste dolor alto. La próxima vez probá <b>Más suave</b>. Si el dolor no baja en unos días, consultá a tu médico.'
+            : 'Buen trabajo. Descansá y volvé mañana para la próxima.<br><br>¿Conocés a alguien con el mismo problema? Pasale SpineFlow: puede empezar gratis.';
+          showSessionModal('✅ ¡Sesión completada!', msg, [
+            {text: 'Volver al programa', primary: true, action: () => go('pathology')},
+            {text: '💬 Compartí SpineFlow', share: true, action: () => { go('pathology'); openShare(); }}
+          ]);
+        });
       }
     } else {
       toast('Ejercicio completado y guardado');
