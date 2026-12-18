@@ -1,128 +1,161 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SpineFlow — Panel Médico</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071a20">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SpineFlow Pro">
+<title>SpineFlow — Portal profesional</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-  :root{--teal:#18a89f;--teal-dark:#0d8f87;--bg:#f0f4f8;--card:#fff;--text:#1a2332;--muted:#6b7a90;--red:#e53e3e}
+  :root{--teal:#087f79;--teal2:#18a89f;--mint:#dff6f2;--bg:#f6f4ee;--card:#fff;--ink:#0c2026;--muted:#5c7176;--line:#dfe8e6;--nav:#071a20;--red:#c53030;
+    --c-cuello:#2f7fd0;--c-espalda:#1aa36f;--c-cintura:#d9771a;--c-gluteo:#b4579c;--c-perfil:#0f8b84}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-  header{background:var(--teal);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
-  header h1{font-size:1.1rem;font-weight:700;letter-spacing:.02em}
-  header span{font-size:.8rem;opacity:.85}
-  .container{max-width:480px;margin:32px auto;padding:0 16px}
-  .card{background:var(--card);border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin-bottom:20px}
-  h2{font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--teal)}
-  label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px}
-  select,input{width:100%;padding:12px 14px;border:1.5px solid #dde3eb;border-radius:10px;font-size:.95rem;color:var(--text);background:#fff;appearance:none}
-  select:focus,input:focus{outline:none;border-color:var(--teal)}
-  .row{margin-bottom:16px}
-  .btn{display:block;width:100%;padding:14px;background:var(--teal);color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;transition:background .2s}
-  .btn:hover{background:var(--teal-dark)}
-  .btn:disabled{background:#b0c4c2;cursor:not-allowed}
-  .tipo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .tipo-btn{padding:12px;border:2px solid #dde3eb;border-radius:10px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--muted);text-align:center;transition:all .2s}
-  .tipo-btn.active{border-color:var(--teal);background:#e8f9f8;color:var(--teal)}
-  .tipo-info{font-size:.8rem;color:var(--muted);margin-top:4px}
-  #qr-section{display:none;text-align:center}
-  #qr-canvas{margin:20px auto;display:flex;justify-content:center}
-  .code-display{font-family:monospace;font-size:2rem;font-weight:900;letter-spacing:.15em;color:var(--teal);margin:12px 0}
-  .timer{font-size:.85rem;color:var(--muted);margin-bottom:16px}
-  .timer b{color:var(--red)}
-  .btn-outline{background:#fff;color:var(--teal);border:2px solid var(--teal)}
-  .btn-outline:hover{background:#e8f9f8}
-  #error-msg{display:none;background:#fff5f5;color:var(--red);border:1px solid #fed7d7;padding:12px;border-radius:10px;font-size:.85rem;margin-top:12px}
-  #login-section{text-align:center;padding:40px 24px}
-  #login-section p{color:var(--muted);margin-bottom:20px;font-size:.9rem}
-  #login-form input{margin-bottom:12px}
-  .historial{margin-top:8px}
-  .historial-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eef1f5;font-size:.85rem}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.45}
+  a{color:inherit}
+  header{background:var(--nav);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;text-decoration:none}
+  .brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(150deg,var(--teal2),#59d3bd);display:grid;place-items:center;color:#052125;font-weight:850;font-size:12px}
+  .brand small{display:block;font-weight:600;font-size:12px;color:#9fb8bb}
+  .head-actions{display:flex;align-items:center;gap:10px;font-size:13px}
+  .head-actions a,.head-actions button{color:#cfe2e4;background:none;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer;text-decoration:none}
+  #header-user{color:#9fb8bb;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .container{max-width:760px;margin:28px auto;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 10px 30px rgba(4,35,41,.07);margin-bottom:18px}
+  h1{font-size:clamp(24px,4vw,32px);line-height:1.15;margin-bottom:8px}
+  h2{font-size:19px;margin-bottom:6px}
+  .muted{color:var(--muted)}
+  label{display:block;font-size:14px;font-weight:650;margin-bottom:6px}
+  input{width:100%;padding:14px;border:1.5px solid #ccd9d7;border-radius:12px;font-size:16px;color:var(--ink);background:#fff}
+  input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--mint)}
+  .row{margin-bottom:14px}
+  .btn{display:block;width:100%;padding:16px;background:var(--teal);color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:750;cursor:pointer}
+  .btn:hover{background:#066d68}
+  .btn:disabled{background:#a9c3c0;cursor:not-allowed}
+  .btn-light{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-light:hover{background:var(--mint)}
+  .msg-error{display:none;background:#fff5f5;color:var(--red);border:1px solid #fed7d7;padding:12px;border-radius:12px;font-size:14px;margin:10px 0}
+  .login-intro{margin-bottom:18px}
+  .login-intro p{font-size:16px}
+  .login-note{font-size:13.5px;margin-top:14px}
+
+  /* Paso 1: elegir patología */
+  .step-tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);background:var(--mint);padding:6px 11px;border-radius:999px;margin-bottom:10px}
+  .group{margin-top:18px}
+  .group-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800;margin-bottom:9px}
+  .group-title:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--gc)}
+  .group-sub{font-size:13px;color:var(--muted);font-weight:500}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
+  .chip{display:flex;align-items:center;min-height:54px;padding:12px 14px;border:2px solid var(--line);border-left:6px solid var(--gc);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:15.5px;font-weight:650;text-align:left;cursor:pointer;transition:.15s background,.15s border-color}
+  .chip:hover{background:#f4faf9}
+  .chip.selected{border-color:var(--gc);background:var(--mint);box-shadow:0 0 0 3px rgba(24,168,159,.18)}
+  .section-split{margin-top:22px;padding-top:18px;border-top:2px dashed var(--line)}
+  .sticky-go{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(246,244,238,0),var(--bg) 30%);padding:16px 0 18px;margin-top:6px}
+  .sticky-go .selected-txt{font-size:14px;color:var(--muted);margin-bottom:8px;text-align:center}
+  .sticky-go .selected-txt strong{color:var(--ink)}
+
+  /* QR en pantalla completa */
+  .qr-layer{display:none;position:fixed;inset:0;background:#fff;z-index:50;overflow:auto}
+  .qr-layer.on{display:block}
+  .qr-inner{max-width:520px;margin:0 auto;padding:28px 20px 34px;text-align:center}
+  .qr-title{font-size:clamp(22px,5vw,30px);font-weight:800;line-height:1.2;margin:4px 0 6px}
+  .qr-sub{font-size:17px;color:var(--muted);margin-bottom:18px}
+  #qr-canvas{display:flex;justify-content:center;margin:0 auto 18px;padding:14px;border:2px solid var(--line);border-radius:22px;width:max-content;max-width:100%}
+  #qr-canvas img,#qr-canvas canvas{width:min(78vw,340px)!important;height:auto!important}
+  .qr-step{font-size:18px;font-weight:700;margin-bottom:6px}
+  .qr-backup{font-size:13.5px;color:var(--muted);margin:14px 0 20px}
+  .qr-backup b{font-family:ui-monospace,Menlo,monospace;color:var(--ink);letter-spacing:.06em}
+  .qr-actions{display:grid;gap:10px}
+
+  /* Historial */
+  .historial-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eef1f5;font-size:15px}
   .historial-item:last-child{border-bottom:none}
-  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:700}
-  .badge-active{background:#e8f9f8;color:var(--teal)}
-  .badge-used{background:#f0f4f8;color:var(--muted)}
+  .historial-item small{display:block;color:var(--muted);font-size:12.5px;font-family:ui-monospace,Menlo,monospace}
+  .badge{flex:0 0 auto;padding:4px 10px;border-radius:20px;font-size:12.5px;font-weight:750}
+  .badge-active{background:var(--mint);color:var(--teal)}
+  .badge-used{background:#eef3f2;color:var(--muted)}
+  .tip{font-size:14.5px}
+  .tip b{color:var(--teal)}
+  @media(max-width:520px){.card{padding:18px}.chips{grid-template-columns:1fr}#header-user{display:none}}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🩺 SpineFlow — Panel Médico</h1>
-  <span id="header-user"></span>
+  <a class="brand" href="/"><span class="brand-mark">SF</span><span>SpineFlow<small>Portal profesional</small></span></a>
+  <div class="head-actions">
+    <span id="header-user"></span>
+    <button id="logout-btn" type="button" onclick="logout()" style="display:none">Salir</button>
+    <a href="/">Inicio</a>
+  </div>
 </header>
 
-<!-- LOGIN -->
+<!-- INGRESO -->
 <div class="container" id="login-section">
   <div class="card">
-    <div id="login-form">
-      <h2>Iniciar sesión</h2>
-      <div class="row"><label>Email</label><input type="email" id="email" placeholder="tu@email.com"></div>
-      <div class="row"><label>Contraseña</label><input type="password" id="password" placeholder="••••••••"></div>
-      <div id="error-msg"></div>
-      <button class="btn" onclick="login()">Entrar</button>
+    <div class="login-intro">
+      <span class="step-tag">Para profesionales de la salud</span>
+      <h1>🩺 Indicá SpineFlow desde tu consultorio</h1>
+      <p class="muted">Elegís la patología, aparece un QR en tu pantalla y tu paciente lo escanea con la cámara del celular. Se lleva gratis 28 días del programa de esa patología.</p>
     </div>
+    <div class="row"><label for="email">Email</label><input type="email" id="email" placeholder="tu@email.com" autocomplete="username"></div>
+    <div class="row"><label for="password">Contraseña</label><input type="password" id="password" placeholder="••••••••" autocomplete="current-password"></div>
+    <div class="msg-error" id="error-msg"></div>
+    <button class="btn" id="login-btn" onclick="login()">Entrar al portal</button>
+    <p class="login-note muted">¿Sos profesional de la salud y todavía no tenés acceso? Escribinos a vigia24app@gmail.com.</p>
   </div>
 </div>
 
-<!-- PANEL PRINCIPAL -->
+<!-- PORTAL -->
 <div class="container" id="panel-section" style="display:none">
 
-  <!-- Generar código -->
   <div class="card">
-    <h2>Generar acceso para paciente</h2>
+    <span class="step-tag">Generar QR para tu paciente</span>
+    <h1>¿Qué programa le indicás?</h1>
+    <p class="muted">Tocá la patología y después "Mostrar QR". El QR abre solo ese programa, gratis por 28 días.</p>
 
-    <div class="row">
-      <label>Patología</label>
-      <select id="pathology">
-        <option value="">— Seleccioná la patología —</option>
-        <option value="hernia_cervical">Hernia de disco cervical</option>
-        <option value="occipital">Síndrome occipital (Arnold)</option>
-        <option value="cervicalgia_espasmo">Cervicalgia por espasmo</option>
-        <option value="desfiladero">Síndrome del desfiladero torácico</option>
-        <option value="espasmo_dorsal">Espasmo dorsal</option>
-        <option value="escoliosis">Escoliosis</option>
-        <option value="dorsalgia">Dorsalgia</option>
-        <option value="hernia_lumbar">Hernia lumbar con ciatalgia</option>
-        <option value="lumbalgia">Lumbalgia mecánica</option>
-        <option value="piramidal">Síndrome piramidal (falsa ciática)</option>
-        <option value="facetario">Síndrome facetario</option>
-        <option value="sacroileitis">Sacroileítis</option>
-        <option value="pubalgia">Pubalgia</option>
-        <option value="postcirugia">Rehabilitación post-cirugía de columna</option>
-      </select>
+    <div id="chips-zona"></div>
+    <div class="section-split" id="chips-perfil"></div>
+
+    <div class="msg-error" id="error-msg-panel"></div>
+    <div class="sticky-go">
+      <p class="selected-txt" id="selected-txt">Todavía no elegiste ninguna patología</p>
+      <button class="btn" id="gen-btn" onclick="generarCodigo()" disabled>Mostrar QR</button>
     </div>
-
-    <div class="row">
-      <label>Tipo de acceso</label>
-      <div class="tipo-grid">
-        <div class="tipo-btn active" data-tipo="patient" onclick="selectTipo(this)">
-          Paciente<div class="tipo-info">28 días gratis · solo esta patología</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="error-msg-panel" style="display:none;background:#fff5f5;color:var(--red);border:1px solid #fed7d7;padding:12px;border-radius:10px;font-size:.85rem;margin-bottom:12px"></div>
-    <button class="btn" id="gen-btn" onclick="generarCodigo()">Generar código QR</button>
   </div>
 
-  <!-- QR resultante -->
-  <div class="card" id="qr-section">
-    <h2>Código generado</h2>
-    <div class="code-display" id="code-text"></div>
+  <div class="card">
+    <h2>Últimos QR generados</h2>
+    <p class="muted" style="font-size:14px;margin-bottom:6px">"Usado" quiere decir que tu paciente ya lo escaneó y activó su programa.</p>
+    <div id="historial-list"><p class="muted">Cargando…</p></div>
+  </div>
+
+  <div class="card tip">
+    📲 <b>Tip:</b> guardá esta página en tu celular para abrirla de un toque en el consultorio. En iPhone: Safari → Compartir → "Agregar a inicio". En Android: Chrome → menú ⋮ → "Agregar a la pantalla principal".
+  </div>
+</div>
+
+<!-- QR EN PANTALLA COMPLETA -->
+<div class="qr-layer" id="qr-layer" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+  <div class="qr-inner">
+    <span class="step-tag">Mostrale esta pantalla a tu paciente</span>
+    <div class="qr-title" id="qr-title"></div>
+    <div class="qr-sub" id="qr-sub"></div>
     <div id="qr-canvas"></div>
-    <div class="timer" id="timer-txt"></div>
-    <p style="font-size:.8rem;color:var(--muted);margin-bottom:16px">El paciente escanea el QR o tipea el código en spineflow.org/activar</p>
-    <button class="btn btn-outline" onclick="nuevoQR()">Generar otro</button>
+    <p class="qr-step">Abrí la cámara del celular y apuntá al código</p>
+    <p class="muted">Se abre SpineFlow, creás tu cuenta y tu programa queda listo.</p>
+    <p class="qr-backup">Si no te anda la cámara: entrá a spineflow.org/activar y escribí <b id="code-text"></b><br>Vale 7 días y se usa una sola vez.</p>
+    <div class="qr-actions">
+      <button class="btn" onclick="cerrarQR()">Listo, cerrar</button>
+      <button class="btn btn-light" onclick="otroPaciente()">Generar otro QR</button>
+    </div>
   </div>
-
-  <!-- Historial reciente -->
-  <div class="card">
-    <h2>Últimos códigos</h2>
-    <div class="historial" id="historial-list"><p style="color:var(--muted);font-size:.85rem">Cargando…</p></div>
-  </div>
-
 </div>
 
 <script>
@@ -130,71 +163,126 @@ const SB_URL = 'https://atefklvwshuwrmeasrnq.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF0ZWZrbHZ3c2h1d3JtZWFzcm5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MjgxMTQsImV4cCI6MjEwMTAwNDExNH0.R7r_tagPkqAmdxI2JYhkQ_s4Gzt7ZA1Q2QbzvtOi2kI';
 const sb = supabase.createClient(SB_URL, SB_KEY);
 
-let currentTipo = 'patient';
-let timerInterval = null;
+// Programas: por zona del cuerpo y, aparte, por perfil del paciente
+const GRUPOS_ZONA = [
+  { titulo: 'Cuello', color: 'var(--c-cuello)', items: [
+    ['cervicalgia_espasmo', 'Cervicalgia por espasmo'],
+    ['hernia_cervical', 'Hernia de disco cervical'],
+    ['occipital', 'Síndrome occipital (Arnold)'],
+    ['desfiladero', 'Síndrome del desfiladero torácico'] ] },
+  { titulo: 'Espalda media', color: 'var(--c-espalda)', items: [
+    ['dorsalgia', 'Dorsalgia'],
+    ['espasmo_dorsal', 'Espasmo dorsal'],
+    ['escoliosis', 'Escoliosis'] ] },
+  { titulo: 'Cintura', color: 'var(--c-cintura)', items: [
+    ['lumbalgia', 'Lumbalgia mecánica'],
+    ['hernia_lumbar', 'Hernia lumbar con ciatalgia'],
+    ['facetario', 'Síndrome facetario'] ] },
+  { titulo: 'Glúteo e ingle', color: 'var(--c-gluteo)', items: [
+    ['piramidal', 'Síndrome piramidal (falsa ciática)'],
+    ['sacroileitis', 'Sacroileítis'],
+    ['pubalgia', 'Pubalgia'] ] }
+];
+const GRUPOS_PERFIL = [
+  { titulo: 'Más de 65 · tonificación general', color: 'var(--c-perfil)', items: [
+    ['plus60_fuerza', 'Fuerza funcional'],
+    ['plus60_equilibrio', 'Equilibrio y marcha'],
+    ['plus60_core', 'Core y estabilidad'],
+    ['plus60_postura', 'Postura y columna dorsal'] ] },
+  { titulo: 'Jóvenes y deportistas con dolor lumbar', color: 'var(--c-perfil)', items: [
+    ['core_deportistas', 'Core para deportistas con lumbalgia'] ] },
+  { titulo: 'Post quirúrgico de columna', color: 'var(--c-perfil)', items: [
+    ['postcirugia', 'Rehabilitación post cirugía de columna'] ] }
+];
+const NOMBRES = {};
+[...GRUPOS_ZONA, ...GRUPOS_PERFIL].forEach(g => g.items.forEach(([id, nombre]) => { NOMBRES[id] = nombre; }));
 
-function selectTipo(el) {
-  document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-  currentTipo = el.dataset.tipo;
+let seleccion = null;
+
+function pintarGrupos(contenedorId, encabezado, grupos) {
+  const html = grupos.map(g => `
+    <div class="group" style="--gc:${g.color}">
+      <div class="group-title">${g.titulo}</div>
+      <div class="chips">${g.items.map(([id, nombre]) =>
+        `<button type="button" class="chip" data-path="${id}" style="--gc:${g.color}">${nombre}</button>`).join('')}</div>
+    </div>`).join('');
+  document.getElementById(contenedorId).innerHTML = `<h2>${encabezado}</h2>` + html;
+}
+pintarGrupos('chips-zona', 'Por zona del cuerpo', GRUPOS_ZONA);
+pintarGrupos('chips-perfil', 'Por perfil del paciente', GRUPOS_PERFIL);
+
+document.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  seleccion = chip.dataset.path;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('selected', c === chip));
+  document.getElementById('selected-txt').innerHTML = `Elegiste: <strong>${NOMBRES[seleccion]}</strong>`;
+  document.getElementById('gen-btn').disabled = false;
+  document.getElementById('error-msg-panel').style.display = 'none';
+});
+
+function mostrarError(id, texto) {
+  const el = document.getElementById(id);
+  el.textContent = texto;
+  el.style.display = 'block';
 }
 
 async function login() {
   const email = document.getElementById('email').value.trim();
-  const pass  = document.getElementById('password').value;
-  const err   = document.getElementById('error-msg');
-  err.style.display = 'none';
+  const pass = document.getElementById('password').value;
+  document.getElementById('error-msg').style.display = 'none';
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Entrando…';
   const { error } = await sb.auth.signInWithPassword({ email, password: pass });
-  if (error) { err.style.display = 'block'; err.textContent = 'Email o contraseña incorrectos'; return; }
+  btn.disabled = false; btn.textContent = 'Entrar al portal';
+  if (error) mostrarError('error-msg', 'Email o contraseña incorrectos');
+}
+document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+async function logout() {
+  await sb.auth.signOut();
 }
 
 async function generarCodigo() {
-  const pathology = document.getElementById('pathology').value;
-  const errEl = document.getElementById('error-msg-panel');
-  errEl.style.display = 'none';
-  if (!pathology) { errEl.style.display='block'; errEl.textContent='Seleccioná una patología primero'; return; }
-
-  document.getElementById('gen-btn').disabled = true;
-  document.getElementById('gen-btn').textContent = 'Generando…';
-
-  const { data, error } = await sb.rpc('generate_invite_code', {
-    p_pathology: pathology,
-    p_access_type: currentTipo
-  });
-
-  document.getElementById('gen-btn').disabled = false;
-  document.getElementById('gen-btn').textContent = 'Generar código QR';
-
+  if (!seleccion) { mostrarError('error-msg-panel', 'Elegí una patología primero'); return; }
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true; btn.textContent = 'Generando…';
+  const { data, error } = await sb.rpc('generate_invite_code', { p_pathology: seleccion, p_access_type: 'patient' });
+  btn.disabled = false; btn.textContent = 'Mostrar QR';
   if (error) {
-    errEl.style.display = 'block';
-    errEl.textContent = error.message || 'Error al generar código';
+    const txt = (error.message || '').includes('No autorizado')
+      ? 'Tu cuenta todavía no está habilitada como profesional. Escribinos a vigia24app@gmail.com.'
+      : (error.message || 'No se pudo generar el QR. Probá de nuevo.');
+    mostrarError('error-msg-panel', txt);
     return;
   }
-
-  mostrarQR(data);
+  mostrarQR(data, seleccion);
   cargarHistorial();
 }
 
-function mostrarQR(code) {
-  document.getElementById('qr-section').style.display = 'block';
+function mostrarQR(code, pathId) {
+  document.getElementById('qr-title').textContent = NOMBRES[pathId] || 'Tu programa';
+  document.getElementById('qr-sub').textContent = '28 días gratis de este programa';
   document.getElementById('code-text').textContent = code;
-
   const activarUrl = `${window.location.origin}/activar?code=${code}`;
   const qrBox = document.getElementById('qr-canvas');
   qrBox.innerHTML = '';
-  new QRCode(qrBox, { text: activarUrl, width: 220, height: 220, colorDark: '#0c2026', colorLight: '#ffffff' });
-
-  // El código vale 7 días y se puede usar UNA sola vez (lo controla Supabase)
-  clearInterval(timerInterval);
-  const timerEl = document.getElementById('timer-txt');
-  const vence = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  const venceTxt = vence.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
-  timerEl.innerHTML = `Válido por 7 días (hasta el <b>${venceTxt}</b>) · se usa una sola vez`;
+  new QRCode(qrBox, { text: activarUrl, width: 340, height: 340, colorDark: '#0c2026', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  document.getElementById('qr-layer').classList.add('on');
+  document.body.style.overflow = 'hidden';
 }
 
-function nuevoQR() {
-  document.getElementById('qr-section').style.display = 'none';
-  clearInterval(timerInterval);
+function cerrarQR() {
+  document.getElementById('qr-layer').classList.remove('on');
+  document.body.style.overflow = '';
+}
+function otroPaciente() {
+  cerrarQR();
+  seleccion = null;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('selected-txt').textContent = 'Todavía no elegiste ninguna patología';
+  document.getElementById('gen-btn').disabled = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 async function cargarHistorial() {
@@ -207,31 +295,24 @@ async function cargarHistorial() {
     .order('expires_at', { ascending: false })
     .limit(8);
   const el = document.getElementById('historial-list');
-  if (!data || !data.length) { el.innerHTML = '<p style="color:var(--muted);font-size:.85rem">Sin códigos generados aún</p>'; return; }
+  if (!data || !data.length) { el.innerHTML = '<p class="muted">Todavía no generaste ningún QR.</p>'; return; }
   el.innerHTML = data.map(d => {
     const used = !!d.used_at;
     const expired = new Date(d.expires_at) < new Date();
-    const estado = used ? '✓ Usado' : expired ? 'Expiró' : 'Activo';
+    const estado = used ? '✓ Usado' : expired ? 'Venció' : 'Sin usar';
     const cls = used || expired ? 'badge-used' : 'badge-active';
-    return `<div class="historial-item">
-      <div><strong>${d.code}</strong><br><span style="color:var(--muted)">${d.pathology?.replace(/_/g,' ')}</span></div>
-      <span class="badge ${cls}">${estado}</span>
-    </div>`;
+    const nombre = NOMBRES[d.pathology] || (d.pathology || '').replace(/_/g, ' ');
+    return `<div class="historial-item"><div>${nombre}<small>${d.code}</small></div><span class="badge ${cls}">${estado}</span></div>`;
   }).join('');
 }
 
-// Auth state
 sb.auth.onAuthStateChange(async (event, session) => {
-  if (session) {
-    document.getElementById('login-section').style.display = 'none';
-    document.getElementById('panel-section').style.display = 'block';
-    document.getElementById('header-user').textContent = session.user.email;
-    cargarHistorial();
-  } else {
-    document.getElementById('login-section').style.display = 'block';
-    document.getElementById('panel-section').style.display = 'none';
-    document.getElementById('header-user').textContent = '';
-  }
+  const logged = !!session;
+  document.getElementById('login-section').style.display = logged ? 'none' : 'block';
+  document.getElementById('panel-section').style.display = logged ? 'block' : 'none';
+  document.getElementById('header-user').textContent = logged ? session.user.email : '';
+  document.getElementById('logout-btn').style.display = logged ? 'inline-block' : 'none';
+  if (logged) cargarHistorial(); else cerrarQR();
 });
 </script>
 </body>
