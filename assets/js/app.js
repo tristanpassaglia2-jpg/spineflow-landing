@@ -328,6 +328,11 @@
       /* ── Verificar acceso por QR médico (trial_access): desbloquea SOLO las patologías del código, no toda la app ── */
       /* Se consulta SIEMPRE (también con Premium), para llevar al paciente a la patología que indicó el médico.
          Orden: el código canjeado más reciente primero (antes el orden era al azar). */
+      state.isDoctor = false;
+      try {
+        const { data: doc } = await sb.from('authorized_doctors').select('user_id').eq('user_id', state.user.id).maybeSingle();
+        state.isDoctor = !!doc;
+      } catch { state.isDoctor = false; }
       state.trialPathologies = [];
       const { data: trial } = await sb.from('trial_access').select('pathology, granted_at').eq('user_id', state.user.id).gt('expires_at', new Date().toISOString()).order('granted_at', { ascending: false });
       if (trial && trial.length > 0) {
@@ -435,7 +440,7 @@
     await sb.auth.signOut();
     state.user = null; state.displayName = '';
     state.favorites = []; state.history = [];
-    state.scores = { eva: 3, odi: 18, ndi: 14 }; state.premium = false; state.trialPathologies = [];
+    state.scores = { eva: 3, odi: 18, ndi: 14 }; state.premium = false; state.trialPathologies = []; state.isDoctor = false;
     go('landing');
     toast('Sesión cerrada');
   }
@@ -451,7 +456,7 @@
     if (state.view === 'login') return renderLogin();
     if (!state.user) { state.view = 'login'; return renderLogin(); }
     if (state.deviceBlocked) return renderDeviceBlocked();
-    app.innerHTML = shell(page()); bindShell(); bindPage();
+    app.innerHTML = shell(page()); bindShell(); bindPage(); bindInstall();
     if (state.view === 'assistant') bindAssistant(); else { if (chat.listening) aiMicStop(); aiSpeakStop(); }
   }
   function renderDeviceBlocked() {
@@ -460,14 +465,11 @@
   }
 
   /* ── Landing ── */
+  // La única portada es spineflow.org (dos puertas: médico / paciente). Acá, sin sesión, va directo a Entrar.
   function renderLanding() {
-    app.innerHTML = `<div class="landing">
-      <nav class="landing-nav"><div class="brand"><span class="brand-mark">SF</span>SpineFlow</div><div class="landing-actions"><button class="btn btn-light landing-login" data-action="login">Ingresar</button></div></nav>
-      <main class="hero"><div class="hero-copy"><p class="eyebrow">Rehabilitación de columna · Guiada y progresiva</p><h1>Volvé a moverte con <span>confianza.</span></h1><p>Un programa clínico claro para acompañar tu recuperación cervical, dorsal o lumbar, con programas aparte para mayores de 65. 100 ejercicios específicos, seguimiento y una guía humana en cada paso.</p><div class="hero-actions"><button class="btn btn-primary" data-action="register">Empezá gratis →</button><button class="btn btn-light" data-action="login">Ya tengo una cuenta</button></div><div class="trust-row"><span>Diseño clínico</span><span>Progreso medible</span><span>En casa o consultorio</span></div></div>
-      <div class="hero-visual"><img class="hero-photo" src="media/coach/mi-profe.webp" alt="Tu profe de SpineFlow"><div class="coach-badge"><span class="coach-dot"></span><div><strong>Tu profe</strong><span>Te guía en los 100 ejercicios</span></div></div></div></main>
-      <section class="proof-strip"><div><strong>100</strong><span>ejercicios específicos</span></div><div><strong>4</strong><span>módulos SpineFlow</span></div><div><strong>18</strong><span>programas por patología</span></div><div><strong>1-5</strong><span>fases visuales por ejercicio</span></div></section>
-    </div>`;
-    app.addEventListener('click', landingClick, { once: true });
+    state.view = 'login';
+    if (!state.authView) state.authView = 'login';
+    return renderLogin();
   }
   function landingClick(e) {
     const action = e.target.closest('[data-action]')?.dataset.action;
@@ -480,7 +482,7 @@
   function renderLogin() {
     const v = state.authView || 'login';
     const shared = pendingShared();
-    const registerSub = shared ? `Creá tu cuenta gratis y empezá tu programa de <strong>${shared.path.title}</strong>.` : 'La Sesión 1 de tu patología es gratis, para siempre.';
+    const registerSub = shared ? `Creá tu cuenta gratis y empezá tu programa de <strong>${shared.path.title}</strong>.` : 'La Semana 1 de cada programa es gratis.';
     let inner;
     if (v === 'register') {
       inner = `<button type="button" class="btn btn-ghost" data-auth-back>← Volver</button>
@@ -512,7 +514,7 @@
         <p class="muted" style="text-align:center;margin-top:16px">¿No tenés cuenta? <a href="#" class="auth-link" data-to="register">Registrate gratis</a></p>`;
     }
     app.innerHTML = `<div class="login-wrap"><div class="login-visual"><h2>Tu recuperación merece claridad, constancia y acompañamiento.</h2></div><div class="login-form"><div class="login-box">${inner}</div></div></div>`;
-    $('[data-auth-back]')?.addEventListener('click', () => { state.authView = 'login'; go('landing'); });
+    $('[data-auth-back]')?.addEventListener('click', () => { window.location.href = '/'; });
     document.querySelectorAll('.auth-link').forEach(a => a.addEventListener('click', e => { e.preventDefault(); state.authView = a.dataset.to; renderLogin(); }));
     const btn = $('#authBtn');
     if (v === 'login') btn.onclick = doLogin;
@@ -543,7 +545,44 @@
     document.querySelectorAll('[data-logout]').forEach(b => b.onclick = logout);
     document.querySelectorAll('[data-share]').forEach(b => b.onclick = openShare);
   }
+  /* ── Instalar en el celular (es una app web: se instala desde el navegador) ── */
+  let installPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); installPrompt = e;
+    if (['dashboard', 'pathology', 'last'].includes(state.view) && state.user) render();
+  });
+  window.addEventListener('appinstalled', () => { installPrompt = null; toast('¡Listo! SpineFlow quedó en tu pantalla de inicio'); if (state.user) render(); });
+  function isStandaloneApp() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+  function isIOSDevice() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function isPhone() { return isIOSDevice() || /android/i.test(navigator.userAgent); }
+  function installCard() {
+    if (isStandaloneApp() || !isPhone()) return '';
+    const hiddenAt = store.get('installHiddenAt', 0);
+    if (hiddenAt && Date.now() - hiddenAt < 3 * 864e5) return '';
+    let how;
+    if (isIOSDevice()) {
+      how = `<ol class="inst-steps"><li>Tocá <b>Compartir</b> <span class="inst-share" aria-hidden="true">⬆︎</span> (abajo en Safari, o arriba a la derecha en Chrome).</li><li>Tocá <b>"Agregar a inicio"</b>.</li><li>Tocá <b>"Agregar"</b>.</li></ol>`;
+    } else if (installPrompt) {
+      how = `<button class="btn btn-primary inst-btn" data-install-app>Instalar ahora</button>`;
+    } else {
+      how = `<ol class="inst-steps"><li>Tocá los <b>tres puntitos ⋮</b> arriba a la derecha.</li><li>Tocá <b>"Instalar app"</b> o <b>"Agregar a pantalla de inicio"</b>.</li></ol>`;
+    }
+    return `<section class="inst-card"><div class="inst-head"><span class="inst-ico" aria-hidden="true">📲</span><div><strong>Dejá SpineFlow en tu celular</strong><p>Así la abrís desde su ícono, como cualquier app, y no la perdés al cerrar el navegador.</p></div></div>${how}<button class="btn btn-ghost inst-later" data-install-later>Ahora no</button></section>`;
+  }
+  function bindInstall() {
+    $('[data-install-app]')?.addEventListener('click', async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      try { await installPrompt.userChoice; } catch {}
+      installPrompt = null; render();
+    });
+    $('[data-install-later]')?.addEventListener('click', () => { store.set('installHiddenAt', Date.now()); render(); });
+  }
   function page() {
+    const inst = ['dashboard', 'pathology', 'last'].includes(state.view) ? installCard() : '';
+    return inst + pageContent();
+  }
+  function pageContent() {
     switch (state.view) {
       case 'dashboard': return dashboard(); case 'zone': return zonePage(); case 'pathology': return pathology();
       case 'exercise': return exercise(); case 'last': return lastPage(); case 'account': return accountPage();
@@ -750,7 +789,9 @@
     // Bloque 1: lo que indicó el médico (si escaneó el QR) o cómo usar el QR
     const doctorBlock = trialId
       ? `<section class="card home-trial"><div><span class="pill free">Indicado por tu médico</span><h3>${plainName(trialId)}</h3><p class="muted">${pathById(trialId).title}</p></div><button class="btn btn-primary" data-open-path="${trialId}">Abrir mi programa</button></section>`
-      : `<section class="home-qr"><span class="home-qr-ico" aria-hidden="true">📷</span><div><strong>¿Tu médico te mostró un QR?</strong><p>Escanealo con la cámara del celular y tu programa se abre solo. <a href="/activar">¿No te anda la cámara?</a></p></div></section>`;
+      : `<section class="home-qr"><span class="home-qr-ico" aria-hidden="true">📷</span><div><strong>¿Tu médico te mostró un QR?</strong><p>Abrí la <b>cámara de tu celular</b> (no esta app) y apuntá al QR que está en la pantalla de tu médico. Tu programa se abre solo. <a href="/activar">¿No te anda la cámara?</a></p></div></section>`;
+    // Solo para médicos habilitados: generar el QR para un paciente
+    const doctorTool = state.isDoctor ? `<a class="home-doctor" href="/medico"><span class="home-doctor-ico" aria-hidden="true">🩺</span><span><strong>Generar QR para un paciente</strong><small>Elegís la patología y tu paciente lo escanea desde tu pantalla</small></span><span class="home-doctor-go" aria-hidden="true">›</span></a>` : '';
     // Bloque 3: programas por perfil, separados de las zonas
     const profCard = (attr, ico, title, sub) => `<button class="profile-card" ${attr}><span class="profile-ico" aria-hidden="true">${ico}</span><strong>${title}</strong><span>${sub}</span></button>`;
     const profiles = [
@@ -760,6 +801,7 @@
     ].join('');
     return `<div class="home">
       <p class="eyebrow">Hola${name ? ', ' + name : ''}</p>
+      ${doctorTool}
       ${doctorBlock}
       <section class="home-block home-pain">
         <div class="home-head"><h1>¿Dónde te duele?</h1><p class="home-lead">Si tu médico no te dio un diagnóstico, tocá la zona que te duele.</p></div>
@@ -952,6 +994,7 @@
     return `<div class="page-head"><div><p class="eyebrow">Mi cuenta</p><h1>${name || 'Tu cuenta'}</h1><p>${state.user?.email || ''}</p></div></div>
       <div class="grid grid-2">
         <section class="card account-card"><small class="muted">Plan actual</small><h3>${planLabel}</h3><button class="btn ${state.premium ? 'btn-light' : 'btn-gold'}" data-premium>${planCta}</button></section>
+        ${state.isDoctor ? '<section class="card account-card"><h3>🩺 Portal para médicos</h3><p class="muted">Generá el QR con la patología para que tu paciente se lleve su programa.</p><a class="btn btn-primary" href="/medico">Generar QR</a></section>' : ''}
         <section class="card account-card"><h3>¿Tu médico te mostró un QR?</h3><p class="muted">Escanealo con la cámara del celular y tu programa se abre solo. Si la cámara no te anda, podés escribir el código que aparece debajo del QR.</p><a class="btn btn-light" href="/activar">Escribir el código</a></section>
         <section class="card account-card"><h3>¿Conocés a alguien con dolor de columna?</h3><p class="muted">Pasale SpineFlow por WhatsApp. Puede empezar gratis.</p><button class="btn btn-whatsapp" data-share>💬 Compartí SpineFlow</button></section>
         <section class="card account-card"><h3>Sesión</h3><p class="muted">Salir de SpineFlow en este dispositivo.</p><button class="btn btn-light" data-logout>Cerrar sesión</button></section>
