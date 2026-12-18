@@ -7,6 +7,8 @@
   const SB_URL = 'https://atefklvwshuwrmeasrnq.supabase.co';
   const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF0ZWZrbHZ3c2h1d3JtZWFzcm5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MjgxMTQsImV4cCI6MjEwMTAwNDExNH0.R7r_tagPkqAmdxI2JYhkQ_s4Gzt7ZA1Q2QbzvtOi2kI';
   const sb = supabase.createClient(SB_URL, SB_KEY);
+  // Llegó desde el mail de "¿Olvidaste tu contraseña?": se elige la nueva adentro de la app
+  let RECOVERY_LINK = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
 
   /* ── Local cache (dark mode + offline fallback) ── */
   const store = {
@@ -98,7 +100,7 @@
     try {
       const q = new URLSearchParams(location.search);
       const c = (q.get('code') || '').trim().toUpperCase();
-      if (!c) return;
+      if (!/^SF-[A-Z0-9]{4}$/.test(c)) return;
       localStorage.setItem('sf_pending_code', c);
       q.delete('code');
       const rest = q.toString();
@@ -317,14 +319,23 @@
       else if (!state.user && pendingShared()) { state.view = 'login'; state.authView = 'register'; }
       else if (!state.user && entrada) { state.view = 'login'; state.authView = entrada; }
       // Con cuenta abierta: link compartido o QR primero; si no, Mi última sesión (o Inicio si es nuevo)
-      const fromQr = state.user ? await redeemPending() : false;
-      if (state.user && !fromQr && !(sharedRedirect() || trialRedirect())) state.view = homeView();
+      const recovering = !!(RECOVERY_LINK && state.user);
+      if (recovering) { state.view = 'login'; state.authView = 'newpass'; }
+      const fromQr = (state.user && !recovering) ? await redeemPending() : false;
+      if (state.user && !recovering && !fromQr && !(sharedRedirect() || trialRedirect())) state.view = homeView();
       render();
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
     } catch (error) {
       app.innerHTML = `<div class="boot"><span class="boot-mark">!</span><h2>No pudimos iniciar SpineFlow</h2><p>${error.message}. Usá un servidor local o Vercel, no abras el HTML con doble clic.</p></div>`;
     }
     sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' || (RECOVERY_LINK && event === 'SIGNED_IN' && session?.user)) {
+        RECOVERY_LINK = true;
+        if (session?.user) state.user = session.user;
+        state.view = 'login'; state.authView = 'newpass';
+        renderLogin();
+        return;
+      }
       if (event === 'SIGNED_IN' && session?.user && !state.user) {
         state.user = session.user;
         loadUserData().then(() => loadPainLog()).then(async () => {
@@ -466,11 +477,44 @@
       toast('¡Cuenta creada! Bienvenido/a');
     }
   }
+  async function doNewPass() {
+    const pass = $('#authPass')?.value || '';
+    const pass2 = $('#authPass2')?.value || '';
+    if (pass.length < 6) return showAuthMsg('La contraseña tiene que tener al menos 6 caracteres.', 'error');
+    if (pass !== pass2) return showAuthMsg('Las dos contraseñas no coinciden.', 'error');
+    setAuthLoading(true);
+    const { error } = await sb.auth.updateUser({ password: pass });
+    setAuthLoading(false);
+    if (error) return showAuthMsg(translateError(error.message), 'error');
+    RECOVERY_LINK = false;
+    try { history.replaceState(null, '', location.pathname); } catch {}
+    state.authView = 'login';
+    if (!state.user) { const { data: { session } } = await sb.auth.getSession(); state.user = session?.user || null; }
+    if (state.user) { await loadUserData(); go(homeView()); } else { go('login'); }
+    toast('✅ Listo, tu contraseña quedó cambiada');
+  }
+  // "Continuar con Google": el botón aparece solo cuando Google está activado en Supabase
+  let googleEnabled = null;
+  function checkGoogle() {
+    if (googleEnabled !== null) return;
+    googleEnabled = false;
+    fetch(SB_URL + '/auth/v1/settings', { headers: { apikey: SB_KEY } })
+      .then(r => r.json())
+      .then(j => {
+        googleEnabled = !!(j && j.external && j.external.google);
+        document.querySelectorAll('[data-google-wrap]').forEach(el => { el.style.display = googleEnabled ? '' : 'none'; });
+      })
+      .catch(() => {});
+  }
+  async function doGoogle() {
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/app' } });
+    if (error) showAuthMsg('No pudimos abrir Google. Probá con tu email y contraseña.', 'error');
+  }
   async function doForgot() {
     const email = $('#authEmail')?.value.trim();
     if (!email) return showAuthMsg('Poné tu email.', 'error');
     setAuthLoading(true);
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/login' });
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/app' });
     setAuthLoading(false);
     if (error) return showAuthMsg(translateError(error.message), 'error');
     showAuthMsg('✅ Si esa cuenta existe, te mandamos un email para resetear tu contraseña.', 'success');
@@ -530,11 +574,19 @@
         <div class="brand"><span class="brand-mark">SF</span>SpineFlow</div>
         <h1>Crear cuenta</h1><p class="muted">${registerSub}</p>
         <div id="authMsg"></div>
+        <div data-google-wrap style="display:${googleEnabled ? '' : 'none'}"><button type="button" class="btn btn-wide" data-google style="background:#fff;color:#1f1f1f;border:1.5px solid #ccd9d7;font-size:16px;margin:6px 0 4px">Continuar con Google</button><p class="muted" style="text-align:center;font-size:13px;margin:8px 0 2px">o con tu email</p></div>
         <div class="field"><label>Nombre</label><input type="text" id="authName" placeholder="Tu nombre" autocomplete="name"></div>
         <div class="field"><label>Email</label><input type="email" id="authEmail" required placeholder="tu@email.com" autocomplete="email"></div>
         <div class="field"><label>Contraseña</label><input type="password" id="authPass" required minlength="6" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
         <button class="btn btn-primary btn-wide" id="authBtn">Crear mi cuenta</button>
         <p class="muted" style="text-align:center;margin-top:16px">¿Ya tenés cuenta? <a href="#" class="auth-link" data-to="login">Entrar</a></p>`;
+    } else if (v === 'newpass') {
+      inner = `<div class="brand"><span class="brand-mark">SF</span>SpineFlow</div>
+        <h1>Elegí tu nueva contraseña</h1><p class="muted">Escribila dos veces y guardala.</p>
+        <div id="authMsg"></div>
+        <div class="field"><label>Nueva contraseña</label><input type="password" id="authPass" required minlength="6" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+        <div class="field"><label>Repetila</label><input type="password" id="authPass2" required minlength="6" placeholder="La misma de arriba" autocomplete="new-password"></div>
+        <button class="btn btn-primary btn-wide" id="authBtn">Guardar contraseña</button>`;
     } else if (v === 'forgot') {
       inner = `<button type="button" class="btn btn-ghost" data-auth-back>← Volver</button>
         <div class="brand"><span class="brand-mark">SF</span>SpineFlow</div>
@@ -548,6 +600,7 @@
         <div class="brand"><span class="brand-mark">SF</span>SpineFlow</div>
         <h1>Bienvenido/a</h1><p class="muted">${fromQr ? '🎁 Entrá y se abre el programa que te regaló tu médico.' : 'Ingresá para continuar con tu programa.'}</p>
         <div id="authMsg"></div>
+        <div data-google-wrap style="display:${googleEnabled ? '' : 'none'}"><button type="button" class="btn btn-wide" data-google style="background:#fff;color:#1f1f1f;border:1.5px solid #ccd9d7;font-size:16px;margin:6px 0 4px">Continuar con Google</button><p class="muted" style="text-align:center;font-size:13px;margin:8px 0 2px">o con tu email</p></div>
         <div class="field"><label>Correo electrónico</label><input type="email" id="authEmail" required placeholder="tu@email.com" autocomplete="email"></div>
         <div class="field"><label>Contraseña</label><input type="password" id="authPass" required minlength="4" placeholder="••••••••" autocomplete="current-password"></div>
         <p style="text-align:right;margin:-8px 0 12px"><a href="#" class="auth-link" data-to="forgot" style="font-size:.85rem">¿Olvidaste tu contraseña?</a></p>
@@ -561,7 +614,10 @@
     if (v === 'login') btn.onclick = doLogin;
     else if (v === 'register') btn.onclick = doRegister;
     else if (v === 'forgot') btn.onclick = doForgot;
-    document.querySelectorAll('#authEmail,#authPass,#authName').forEach(input => {
+    else if (v === 'newpass') btn.onclick = doNewPass;
+    $('[data-google]')?.addEventListener('click', doGoogle);
+    checkGoogle();
+    document.querySelectorAll('#authEmail,#authPass,#authPass2,#authName').forEach(input => {
       input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
     });
   }
