@@ -233,6 +233,49 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
 .nav-pro{color:var(--teal)}
 .split-cta{display:inline-flex;margin-top:4px;background:var(--teal2);color:#04262a;font-weight:750;padding:13px 20px;border-radius:13px}
 @media(max-width:860px){.doors-grid{grid-template-columns:1fr}.door{padding:28px 24px}.nav-pro{display:none}}
+
+/* ============ PUERTAS ARRIBA (18/12) ============ */
+.doors{padding:34px 0 10px}
+.doors-title{font-family:var(--serif);font-size:clamp(24px,3vw,32px);font-weight:560;margin-bottom:18px}
+.door:hover{transform:none}
+.door-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.door-btns .door-go{margin-top:0}
+.door-install{margin-top:14px;font-weight:700;color:var(--teal);text-decoration:underline;font-size:15.5px}
+.door-pro .door-go{text-decoration:none}
+
+/* ============ ASISTENTE PERSONAL ============ */
+.asis{padding:20px 0 90px}
+.asis-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:30px;padding:44px;box-shadow:var(--shadow)}
+.asis h2{font-size:clamp(30px,4vw,46px);font-weight:560;margin-bottom:12px}
+.asis-lede{font-size:18px;color:#3f5459;margin-bottom:20px}
+.asis-list{list-style:none;display:grid;gap:12px;margin-bottom:18px}
+.asis-list li{font-size:16px;padding-left:28px;position:relative}
+.asis-list li:before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:900}
+.asis-note{font-size:13.5px;color:var(--muted);margin-bottom:22px}
+.asis-chat{background:var(--nav);border-radius:24px;padding:18px;display:grid;gap:10px}
+.asis-head{display:flex;align-items:center;gap:10px;color:#fff;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+.asis-head img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:center 15%}
+.asis-head strong{display:block;font-size:15px}.asis-head span{font-size:12px;color:#9fb8bb}
+.bubble{max-width:88%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.45}
+.bubble.me{justify-self:end;background:var(--teal2);color:#04262a;border-bottom-right-radius:4px}
+.bubble.her{justify-self:start;background:#fff;color:var(--ink);border-bottom-left-radius:4px}
+@media(max-width:900px){.asis-grid{grid-template-columns:1fr;padding:28px 22px;gap:28px}}
+
+/* ============ INSTALAR: pasos a la vista ============ */
+.install-two{grid-template-columns:1fr 1fr;max-width:760px;margin-left:auto;margin-right:auto}
+.install-two .install-card{cursor:default;text-align:left}
+.install-two .install-card:hover{transform:none}
+.install-two .install-card-ico{margin:0 0 12px}
+.install-two h3{font-size:20px;margin-bottom:12px}
+.install-btn{width:100%;justify-content:center;font-size:16px;padding:14px}
+.install-or{margin:14px 0 6px;font-size:13.5px;color:#a9c0c3}
+.install-steps{list-style:none;counter-reset:st;display:grid;gap:10px}
+.install-steps li{counter-increment:st;display:flex;gap:10px;align-items:flex-start;color:#d5e4e6;font-size:15.5px;line-height:1.4}
+.install-steps li:before{content:counter(st);flex:0 0 26px;height:26px;border-radius:50%;background:var(--teal2);color:#04262a;font-weight:800;font-size:13px;display:grid;place-items:center}
+.install-steps strong{color:#fff}
+.ios-share{display:inline-block;border:1.5px solid #7fd8cf;border-radius:5px;padding:0 4px;font-size:12px;color:#7fd8cf}
+.install-card.yours{border-color:var(--teal2);box-shadow:0 0 0 3px rgba(24,168,159,.25)}
+@media(max-width:760px){.install-two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -244,16 +287,49 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
     <div class="brand"><span class="brand-mark">SF</span>SpineFlow</div>
     <div class="nav-links">
       <a href="#como-funciona">Cómo funciona</a>
-      <a href="#portales">Pacientes y profesionales</a>
+      <a href="#asistente">Asistente personal</a>
       <a href="#precio">Precio</a>
       <a href="/aviso-medico">Aviso médico</a>
     </div>
     <div class="nav-actions">
-      <a href="/medico" class="btn btn-ghost nav-pro">🩺 Portal profesional</a>
+      <a href="/medico" class="btn btn-ghost nav-pro">🧑‍⚕️ Soy médico</a>
       <a href="/app?entrar=1" class="btn btn-outline">Ingresar</a>
     </div>
   </div>
 </nav>
+
+<section class="doors" id="portales">
+  <div class="wrap">
+    <p class="doors-title">¿Cómo entrás a SpineFlow?</p>
+    <div class="doors-grid">
+      <div class="door door-pro">
+        <span class="door-ico" aria-hidden="true">🧑‍⚕️</span>
+        <h2>Soy médico</h2>
+        <p>Regalale a tu paciente su programa de ejercicios desde el consultorio.</p>
+        <ul class="door-list">
+          <li>Elegís la patología y aparece un QR en tu pantalla.</li>
+          <li>Tu paciente lo escanea con su celular y se va a su casa con el programa.</li>
+          <li>28 días gratis de ese programa, solo de esa patología.</li>
+        </ul>
+        <a class="btn door-go" href="/medico">Generar QR para un paciente →</a>
+      </div>
+      <div class="door door-patient">
+        <span class="door-ico" aria-hidden="true">🙋</span>
+        <h2>Soy paciente</h2>
+        <p>Ejercicios guiados para tu columna, en tu casa.</p>
+        <ul class="door-list">
+          <li>¿Tu médico te mostró un QR? Escanealo con la cámara del celular y tu programa se abre solo.</li>
+          <li>Si no, creá tu cuenta gratis y elegí la zona que te duele.</li>
+        </ul>
+        <div class="door-btns">
+          <a class="btn btn-primary door-go" href="/app?crear=1" data-empezar>Crear mi cuenta gratis</a>
+          <a class="btn btn-outline door-go" href="/app?entrar=1">Ya tengo cuenta</a>
+        </div>
+        <a class="door-install" href="#instalar">📲 Instalar SpineFlow en el celular</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="hero">
   <div class="wrap hero-grid">
@@ -285,30 +361,28 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
   </div>
 </section>
 
-<section class="doors" id="portales">
-  <div class="wrap doors-grid">
-    <a class="door door-patient" href="/app?crear=1" data-empezar>
-      <span class="door-ico" aria-hidden="true">🙋</span>
-      <h2>Soy paciente</h2>
-      <p>Ejercicios guiados para tu columna, en tu casa.</p>
-      <ul class="door-list">
-        <li>¿Tu médico te mostró un QR? Escanealo con la cámara del celular y tu programa se abre solo.</li>
-        <li>Si no tenés diagnóstico, tocás la zona que te duele y elegís lo que más se parece a lo tuyo.</li>
-        <li>Programas aparte para mayores de 65, jóvenes y deportistas, y después de una cirugía de columna.</li>
+<section class="asis" id="asistente">
+  <div class="wrap asis-grid">
+    <div>
+      <span class="eyebrow">Incluida en SpineFlow Premium</span>
+      <h2>💬 Sacate las dudas con tu asistente personal</h2>
+      <p class="asis-lede">Una profe que te contesta cuando la necesitás, todos los días, sin esperar turno.</p>
+      <ul class="asis-list">
+        <li><strong>Preguntale por tus ejercicios:</strong> cómo se hacen, qué sentir y qué hacer si te molesta.</li>
+        <li><strong>Subí tu informe:</strong> una foto o un PDF de tu resonancia o radiografía, y te lo explica en palabras simples.</li>
+        <li><strong>Escribile o hablale:</strong> te contesta por escrito o en voz alta.</li>
+        <li><strong>Te avisa cuándo consultar:</strong> si algo de lo que contás necesita un médico, te lo dice.</li>
       </ul>
-      <span class="btn btn-primary door-go">Entrar como paciente →</span>
-    </a>
-    <a class="door door-pro" href="/medico">
-      <span class="door-ico" aria-hidden="true">🧑‍⚕️</span>
-      <h2>Soy profesional de la salud</h2>
-      <p>Indicá el programa desde el consultorio, en segundos.</p>
-      <ul class="door-list">
-        <li>Elegís la patología y aparece el QR en tu pantalla.</li>
-        <li>El paciente lo escanea y se lleva gratis 28 días del programa de esa patología.</li>
-        <li>Ves en tu panel qué QR ya se usaron.</li>
-      </ul>
-      <span class="btn door-go">Entrar al portal profesional →</span>
-    </a>
+      <p class="asis-note">No diagnostica ni receta, y no reemplaza la consulta con tu médico.</p>
+      <a href="/planes.html" class="btn btn-primary btn-lg">Quiero mi asistente</a>
+    </div>
+    <div class="asis-chat" aria-hidden="true">
+      <div class="asis-head"><img src="media/coach/mi-profe.webp" alt=""><div><strong>Tu asistente personal</strong><span>SpineFlow</span></div></div>
+      <div class="bubble me">Me hicieron una resonancia y dice "protrusión discal L4-L5". ¿Qué quiere decir?</div>
+      <div class="bubble her">Es un abultamiento leve del disco entre dos vértebras de la cintura. Es muy común y no siempre da dolor. Tu médico es quien lo relaciona con lo que sentís. Mientras tanto, los ejercicios de tu programa están pensados para eso 💪</div>
+      <div class="bubble me">¿Y si me duele al hacer la báscula pélvica?</div>
+      <div class="bubble her">Hacela más chica y más lenta. Si el dolor baja por la pierna, frená y consultalo.</div>
+    </div>
   </div>
 </section>
 
@@ -432,29 +506,31 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
 <section class="install-sec" id="instalar" data-spine="1">
   <div class="wrap install-inner">
     <span class="eyebrow">Instalá SpineFlow</span>
-    <h2>Dejá SpineFlow en tu pantalla, como cualquier app</h2>
-    <p class="sub">No ocupa espacio ni pasa por ninguna tienda. Se instala directo desde acá y queda con su ícono, lista para abrir con un toque.</p>
-    <div class="install-cards">
-      <div class="install-card" data-install-android>
+    <h2>📲 Dejá SpineFlow en tu celular</h2>
+    <p class="sub">No pasa por ninguna tienda y no ocupa lugar. Queda con su ícono en tu pantalla, como cualquier app.</p>
+    <div class="install-cards install-two">
+      <div class="install-card" id="inst-android">
         <div class="install-card-ico">🤖</div>
         <h3>Android</h3>
-        <p>Un toque y queda instalada. Sin Play Store.</p>
-        <span class="install-go">Instalar ahora →</span>
+        <button class="btn btn-primary install-btn" type="button" data-install-android>Instalar ahora</button>
+        <p class="install-or">Si no aparece la ventana para instalar:</p>
+        <ol class="install-steps">
+          <li>Abrí spineflow.org en <strong>Chrome</strong>.</li>
+          <li>Tocá los <strong>tres puntitos ⋮</strong> arriba a la derecha.</li>
+          <li>Tocá <strong>"Instalar app"</strong>.</li>
+        </ol>
       </div>
-      <div class="install-card" data-install-windows>
-        <div class="install-card-ico">💻</div>
-        <h3>Windows</h3>
-        <p>Se instala como programa de escritorio, con su ícono.</p>
-        <span class="install-go">Instalar ahora →</span>
-      </div>
-      <div class="install-card" data-install-ios>
+      <div class="install-card" id="inst-ios">
         <div class="install-card-ico">🍎</div>
-        <h3>iPhone / iPad</h3>
-        <p>Dos toques desde Safari y queda en tu inicio.</p>
-        <span class="install-go">Ver cómo →</span>
+        <h3>iPhone</h3>
+        <ol class="install-steps">
+          <li>Abrí spineflow.org en <strong>Safari</strong>.</li>
+          <li>Tocá <strong>Compartir</strong> <span class="ios-share" aria-hidden="true">⬆︎</span> (el cuadradito con la flecha, abajo).</li>
+          <li>Tocá <strong>"Agregar a inicio"</strong> y después <strong>"Agregar"</strong>.</li>
+        </ol>
       </div>
     </div>
-    <p class="install-note">Es una app web: siempre actualizada, sin descargas pesadas.</p>
+    <p class="install-note">¿Estás en la compu? Abrí spineflow.org en el celular y seguí los pasos. En Windows, Chrome o Edge muestran un botón "Instalar" en la barra de arriba.</p>
   </div>
 </section>
 <section class="share-qr">
@@ -674,6 +750,10 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
   document.querySelectorAll('[data-install-ios]').forEach(function(el){
     el.addEventListener('click', showIOSGuide);
   });
+  // Mostrar primero y resaltar la tarjeta del celular que está usando
+  var mine = isIOS() ? document.getElementById('inst-ios') : (/android/i.test(navigator.userAgent) ? document.getElementById('inst-android') : null);
+  if (mine) { mine.classList.add('yours'); mine.parentNode.insertBefore(mine, mine.parentNode.firstChild); }
+  if (isStandalone()) { var b = document.querySelector('[data-install-android]'); if (b) { b.textContent = 'Ya la tenés instalada 🎉'; b.disabled = true; } }
 })();
 </script>
 </body>
