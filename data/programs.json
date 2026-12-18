@@ -3,16 +3,16 @@
   "updated": "2026-08-26",
   "config": {
     "sessions_per_week": 3,
-    "free_rule": "La sesion 1 completa es gratis. El resto requiere Premium.",
+    "free_rule": "La sesión 1 completa es gratis. El resto requiere Premium.",
     "phase_labels": {
       "1": "Alivio",
       "2": "Movilidad",
-      "3": "Activacion",
+      "3": "Activación",
       "4": "Fortalecimiento"
     },
     "pacing_rule": {
-      "title": "Ajusta tu ritmo",
-      "body": "Guiate por como amanecés al dia siguiente, no por lo facil que te resulto hoy. Si al otro dia estas igual o mejor, podes avanzar. Si amanecés peor, baja un escalon. Retroceder no es perder el progreso.",
+      "title": "Ajustá tu ritmo",
+      "body": "Guiate por cómo amanecés al día siguiente, no por lo fácil que te resultó hoy. Si al otro día estás igual o mejor, podés avanzar. Si amanecés peor, bajá un escalón. Retroceder no es perder el progreso.",
       "cta_forward": "Pasar a la semana siguiente",
       "cta_back": "Repetir esta semana"
     }
@@ -22,15 +22,15 @@
       "name": "Hernia de disco cervical",
       "module": "cervical",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "hernia_cervical-w1-s1",
@@ -48,7 +48,7 @@
             {
               "id": "hernia_cervical-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -77,9 +77,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "hernia_cervical-w2-s1",
@@ -127,11 +127,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "hernia_cervical-w3-s1",
@@ -184,9 +184,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "hernia_cervical-w4-s1",
@@ -219,7 +219,7 @@
             {
               "id": "hernia_cervical-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -252,15 +252,15 @@
       "name": "Síndrome occipital (Arnold)",
       "module": "cervical",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "occipital-w1-s1",
@@ -278,7 +278,7 @@
             {
               "id": "occipital-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -307,9 +307,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "occipital-w2-s1",
@@ -355,11 +355,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "occipital-w3-s1",
@@ -412,9 +412,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "occipital-w4-s1",
@@ -447,7 +447,7 @@
             {
               "id": "occipital-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -482,15 +482,15 @@
       "name": "Cervicalgia por espasmo",
       "module": "cervical",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "cervicalgia_espasmo-w1-s1",
@@ -508,7 +508,7 @@
             {
               "id": "cervicalgia_espasmo-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -537,9 +537,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "cervicalgia_espasmo-w2-s1",
@@ -584,11 +584,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "cervicalgia_espasmo-w3-s1",
@@ -641,9 +641,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "cervicalgia_espasmo-w4-s1",
@@ -676,7 +676,7 @@
             {
               "id": "cervicalgia_espasmo-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -711,15 +711,15 @@
       "name": "Síndrome del desfiladero torácico",
       "module": "cervical",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "desfiladero-w1-s1",
@@ -737,7 +737,7 @@
             {
               "id": "desfiladero-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -766,9 +766,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "desfiladero-w2-s1",
@@ -816,11 +816,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "desfiladero-w3-s1",
@@ -871,9 +871,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "desfiladero-w4-s1",
@@ -904,7 +904,7 @@
             {
               "id": "desfiladero-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -933,15 +933,15 @@
       "name": "Espasmo dorsal",
       "module": "dorsal",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "espasmo_dorsal-w1-s1",
@@ -959,7 +959,7 @@
             {
               "id": "espasmo_dorsal-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -988,9 +988,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "espasmo_dorsal-w2-s1",
@@ -1038,11 +1038,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "espasmo_dorsal-w3-s1",
@@ -1092,9 +1092,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "espasmo_dorsal-w4-s1",
@@ -1127,7 +1127,7 @@
             {
               "id": "espasmo_dorsal-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -1164,15 +1164,15 @@
       "name": "Escoliosis",
       "module": "dorsal",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "escoliosis-w1-s1",
@@ -1190,7 +1190,7 @@
             {
               "id": "escoliosis-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -1219,9 +1219,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "escoliosis-w2-s1",
@@ -1266,11 +1266,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "escoliosis-w3-s1",
@@ -1323,9 +1323,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "escoliosis-w4-s1",
@@ -1360,7 +1360,7 @@
             {
               "id": "escoliosis-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -1396,15 +1396,15 @@
       "name": "Dorsalgia",
       "module": "dorsal",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "dorsalgia-w1-s1",
@@ -1422,7 +1422,7 @@
             {
               "id": "dorsalgia-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -1451,9 +1451,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "dorsalgia-w2-s1",
@@ -1501,11 +1501,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "dorsalgia-w3-s1",
@@ -1555,9 +1555,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "dorsalgia-w4-s1",
@@ -1590,7 +1590,7 @@
             {
               "id": "dorsalgia-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -1625,15 +1625,15 @@
       "name": "Hernia lumbar con ciatalgia",
       "module": "lumbar",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "hernia_lumbar-w1-s1",
@@ -1652,7 +1652,7 @@
             {
               "id": "hernia_lumbar-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -1683,9 +1683,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "hernia_lumbar-w2-s1",
@@ -1736,11 +1736,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "hernia_lumbar-w3-s1",
@@ -1793,9 +1793,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "hernia_lumbar-w4-s1",
@@ -1830,7 +1830,7 @@
             {
               "id": "hernia_lumbar-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -1870,15 +1870,15 @@
       "name": "Lumbalgia mecánica",
       "module": "lumbar",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "lumbalgia-w1-s1",
@@ -1897,7 +1897,7 @@
             {
               "id": "lumbalgia-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -1927,9 +1927,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "lumbalgia-w2-s1",
@@ -1979,11 +1979,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "lumbalgia-w3-s1",
@@ -2035,9 +2035,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "lumbalgia-w4-s1",
@@ -2072,7 +2072,7 @@
             {
               "id": "lumbalgia-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -2111,15 +2111,15 @@
       "name": "Síndrome piramidal (falsa ciática)",
       "module": "lumbar",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "piramidal-w1-s1",
@@ -2137,7 +2137,7 @@
             {
               "id": "piramidal-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -2166,9 +2166,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "piramidal-w2-s1",
@@ -2216,11 +2216,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "piramidal-w3-s1",
@@ -2270,9 +2270,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "piramidal-w4-s1",
@@ -2303,7 +2303,7 @@
             {
               "id": "piramidal-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -2332,15 +2332,15 @@
       "name": "Síndrome facetario",
       "module": "lumbar",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "facetario-w1-s1",
@@ -2358,7 +2358,7 @@
             {
               "id": "facetario-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -2387,9 +2387,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "facetario-w2-s1",
@@ -2437,11 +2437,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "facetario-w3-s1",
@@ -2493,9 +2493,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "facetario-w4-s1",
@@ -2529,7 +2529,7 @@
             {
               "id": "facetario-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -2562,15 +2562,15 @@
       "name": "Sacroileítis",
       "module": "lumbar",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "sacroileitis-w1-s1",
@@ -2588,7 +2588,7 @@
             {
               "id": "sacroileitis-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -2617,9 +2617,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "sacroileitis-w2-s1",
@@ -2664,11 +2664,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "sacroileitis-w3-s1",
@@ -2721,9 +2721,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "sacroileitis-w4-s1",
@@ -2756,7 +2756,7 @@
             {
               "id": "sacroileitis-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -2792,15 +2792,15 @@
       "name": "Pubalgia",
       "module": "lumbar",
       "duration_weeks": 4,
-      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, despues activamos el core profundo y terminamos fortaleciendo para evitar recaidas.",
+      "intro": "Programa progresivo de 4 semanas. Empezamos calmando el dolor, seguimos recuperando movilidad, después activamos el core profundo y terminamos fortaleciendo para evitar recaídas.",
       "weeks": [
         {
           "number": 1,
           "title": "Alivio",
           "goal": "Bajar el dolor y el espasmo. Movimientos suaves, sin carga.",
-          "note": "Si algun ejercicio aumenta el dolor, saltealo y segui con el siguiente.",
+          "note": "Si algún ejercicio aumenta el dolor, saltealo y seguí con el siguiente.",
           "dose": "Series cortas y suaves. Mejor quedarse corto que pasarse.",
-          "pacing": "Esta semana es suave a proposito: primero calmamos el dolor, despues exigimos. Si completas las sesiones sin molestia y sentis que podes mas, pasa a la Semana 2. Si todavia te duele al moverte, quedate aca los dias que necesites, no hay apuro.",
+          "pacing": "Esta semana es suave a propósito: primero calmamos el dolor, después exigimos. Si completás las sesiones sin molestia y sentís que podés más, pasá a la Semana 2. Si todavía te duele al moverte, quedate acá los días que necesites, no hay apuro.",
           "sessions": [
             {
               "id": "pubalgia-w1-s1",
@@ -2818,7 +2818,7 @@
             {
               "id": "pubalgia-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 13,
               "exercises": [
@@ -2847,9 +2847,9 @@
           "number": 2,
           "title": "Movilidad",
           "goal": "Recuperar rango de movimiento y elasticidad.",
-          "note": "Los estiramientos se sostienen, no se rebotan. Respira durante el sosten.",
-          "dose": "Sostene cada estiramiento 20-30 segundos. Sin rebotes.",
-          "pacing": "Aca recuperamos movimiento. Si los estiramientos ya te salen comodos y llegas al rango completo sin tirones, avanza a la Semana 3. Si algun movimiento todavia te tira, repeti esta semana antes de sumarle carga.",
+          "note": "Los estiramientos se sostienen, no se rebotan. Respirá durante el sostén.",
+          "dose": "Sostené cada estiramiento 20-30 segundos. Sin rebotes.",
+          "pacing": "Acá recuperamos movimiento. Si los estiramientos ya te salen cómodos y llegás al rango completo sin tirones, avanzá a la Semana 3. Si algún movimiento todavía te tira, repetí esta semana antes de sumarle carga.",
           "sessions": [
             {
               "id": "pubalgia-w2-s1",
@@ -2894,11 +2894,11 @@
         },
         {
           "number": 3,
-          "title": "Activacion",
+          "title": "Activación",
           "goal": "Despertar el core profundo y los estabilizadores.",
-          "note": "La calidad importa mas que la cantidad. Si perdes la postura, para y descansa.",
-          "dose": "Sumale 2 repeticiones o 5 segundos de sosten respecto de la semana pasada.",
-          "pacing": "Empezamos a despertar el core. Si sostenes las posiciones sin perder la postura y sin dolor al dia siguiente, pasa a la Semana 4. Si terminas con la zona cargada o se te desarma la forma, quedate una semana mas: la base importa mas que la velocidad.",
+          "note": "La calidad importa más que la cantidad. Si perdés la postura, pará y descansá.",
+          "dose": "Sumale 2 repeticiones o 5 segundos de sostén respecto de la semana pasada.",
+          "pacing": "Empezamos a despertar el core. Si sostenés las posiciones sin perder la postura y sin dolor al día siguiente, pasá a la Semana 4. Si terminás con la zona cargada o se te desarma la forma, quedate una semana más: la base importa más que la velocidad.",
           "sessions": [
             {
               "id": "pubalgia-w3-s1",
@@ -2951,9 +2951,9 @@
           "number": 4,
           "title": "Fortalecimiento",
           "goal": "Ganar fuerza real para que el dolor no vuelva.",
-          "note": "Ultima semana. Si completas estas 3 sesiones ya tenes la base para mantener.",
-          "dose": "Maxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sosten.",
-          "pacing": "La mas exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sosten. Si te cuesta, volve unos dias a la Semana 3 y retoma.",
+          "note": "Última semana. Si completás estas 3 sesiones ya tenés la base para mantener.",
+          "dose": "Máxima dosis del programa: sumale otras 2 repeticiones o 10 segundos de sostén.",
+          "pacing": "La más exigente. Si te resulta liviana, repetila sumando repeticiones o segundos de sostén. Si te cuesta, volvé unos días a la Semana 3 y retomá.",
           "sessions": [
             {
               "id": "pubalgia-w4-s1",
@@ -2986,7 +2986,7 @@
             {
               "id": "pubalgia-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 20,
               "exercises": [
@@ -3018,18 +3018,18 @@
       ]
     },
     "postcirugia": {
-      "name": "Rehabilitacion post-cirugia de columna",
+      "name": "Rehabilitación post-cirugía de columna",
       "module": "lumbar",
       "duration_weeks": 4,
       "phase_based": true,
-      "intro": "Programa por fases post-operatorias. Los tiempos son orientativos: tu cirujano define cuando pasar de fase.",
+      "intro": "Programa por fases post-operatorias. Los tiempos son orientativos: tu cirujano define cuándo pasar de fase.",
       "weeks": [
         {
           "number": 1,
-          "title": "Fase 1 - Aguda",
-          "goal": "Dia 1 a 7. Circulacion, respiracion y movilidad segura en cama.",
-          "note": "Segui SIEMPRE la indicacion de tu cirujano por encima de esta guia.",
-          "pacing": "No avances por sentirte bien: en post-operatorio los tiempos los marca tu cirujano, no la sensacion. Si tenes fiebre, dolor creciente o la herida cambia de aspecto, consulta ya.",
+          "title": "Fase 1 · Aguda",
+          "goal": "Días 1 a 7 después de la cirugía. Circulación, respiración y movilidad segura en cama.",
+          "note": "Seguí SIEMPRE la indicación de tu cirujano por encima de esta guía.",
+          "pacing": "No avances por sentirte bien: en post-operatorio los tiempos los marca tu cirujano, no la sensación. Si tenés fiebre, dolor creciente o la herida cambia de aspecto, consultá ya.",
           "sessions": [
             {
               "id": "postcirugia-w1-s1",
@@ -3047,7 +3047,7 @@
             {
               "id": "postcirugia-w1-s2",
               "number": 2,
-              "title": "Descompresion",
+              "title": "Descompresión",
               "free": false,
               "duration_min": 11,
               "exercises": [
@@ -3074,10 +3074,10 @@
         },
         {
           "number": 2,
-          "title": "Fase 2 - Subaguda temprana",
-          "goal": "Semana 2 a 3. Empezamos a cargar de a poco.",
-          "note": "Segui SIEMPRE la indicacion de tu cirujano por encima de esta guia.",
-          "pacing": "Avanza a la fase siguiente solo cuando tu cirujano lo autorice, aunque los ejercicios te resulten faciles. Si algo te tira en la zona operada, volve a la fase anterior.",
+          "title": "Fase 2 · Subaguda temprana",
+          "goal": "Semanas 2 y 3 después de la cirugía. Empezamos a cargar de a poco.",
+          "note": "Seguí SIEMPRE la indicación de tu cirujano por encima de esta guía.",
+          "pacing": "Avanzá a la fase siguiente solo cuando tu cirujano lo autorice, aunque los ejercicios te resulten fáciles. Si algo te tira en la zona operada, volvé a la fase anterior.",
           "sessions": [
             {
               "id": "postcirugia-w2-s1",
@@ -3122,10 +3122,10 @@
         },
         {
           "number": 3,
-          "title": "Fase 3 - Subaguda tardia",
-          "goal": "Semana 4 a 8. Core y estabilidad.",
-          "note": "Segui SIEMPRE la indicacion de tu cirujano por encima de esta guia.",
-          "pacing": "Si sostenes las posiciones sin dolor al dia siguiente y tenes el alta para progresar, pasa a la Fase 4. Si terminas con la zona cargada, repeti esta fase.",
+          "title": "Fase 3 · Subaguda tardía",
+          "goal": "Semanas 4 a 8 después de la cirugía. Core y estabilidad.",
+          "note": "Seguí SIEMPRE la indicación de tu cirujano por encima de esta guía.",
+          "pacing": "Si sostenés las posiciones sin dolor al día siguiente y tenés el alta para progresar, pasá a la Fase 4. Si terminás con la zona cargada, repetí esta fase.",
           "sessions": [
             {
               "id": "postcirugia-w3-s1",
@@ -3170,10 +3170,10 @@
         },
         {
           "number": 4,
-          "title": "Fase 4 - Reintegracion",
-          "goal": "Mas de 8 semanas. Vuelta a la actividad normal.",
-          "note": "Segui SIEMPRE la indicacion de tu cirujano por encima de esta guia.",
-          "pacing": "Si te resulta liviana, repetila sumando repeticiones. Si te cuesta, volve a la Fase 3 unos dias y retoma.",
+          "title": "Fase 4 · Reintegración",
+          "goal": "Desde la semana 9 después de la cirugía. Vuelta a la actividad normal.",
+          "note": "Seguí SIEMPRE la indicación de tu cirujano por encima de esta guía.",
+          "pacing": "Si te resulta liviana, repetila sumando repeticiones. Si te cuesta, volvé a la Fase 3 unos días y retomá.",
           "sessions": [
             {
               "id": "postcirugia-w4-s1",
@@ -3204,7 +3204,7 @@
             {
               "id": "postcirugia-w4-s3",
               "number": 12,
-              "title": "Integracion final",
+              "title": "Integración final",
               "free": false,
               "duration_min": 18,
               "exercises": [
@@ -3478,7 +3478,7 @@
           "goal": "Incorporar equilibrio unipodal con asistencia y sumar carga coordinativa.",
           "note": "El objetivo NO es fuerza, es control fino. Movimientos lentos y precisos.",
           "dose": "Series de 30-60 segundos con descansos.",
-          "pacing": "Si dormiste mal o estás muy cansado, hacé solo Sesión 1 del día.",
+          "pacing": "Si dormiste mal o estás muy cansado, hacé solo la Sesión 1 del día.",
           "sessions": [
             {
               "id": "plus60_equilibrio-w2-s1",
