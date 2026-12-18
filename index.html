@@ -229,7 +229,7 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
     </div>
     <div class="nav-actions">
       
-      <a href="/app" class="btn btn-primary">Empezá gratis</a>
+      <a href="/app?entrar=1" class="btn btn-outline">Ingresar</a>
     </div>
   </div>
 </nav>
@@ -242,7 +242,7 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
       <h1>Rehabilitá tu columna desde tu casa, con <em>guía clínica</em> real</h1>
       <p class="lede">18 programas progresivos de rehabilitación de columna, indicados por tu médico y guiados paso a paso — <strong>sin moverte de tu casa, solo necesitás una colchoneta</strong>. Cada semana avanza según cómo responde tu cuerpo.</p>
       <div class="hero-actions">
-        <a href="/app" class="btn btn-primary btn-lg">Empezá gratis</a>
+        <a href="/app?crear=1" class="btn btn-primary btn-lg" data-empezar>Empezá gratis</a>
         <a href="#instalar" class="btn btn-install-hero btn-lg">📲 Instalar app</a>
       </div>
       <div class="trust-row">
@@ -375,7 +375,7 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
     <span class="eyebrow">Semana 1 gratis, sin tarjeta</span>
     <h2 style="font-size:clamp(28px,3.4vw,38px);font-weight:560;margin:14px 0 12px">Probá tu programa completo ahora mismo</h2>
     <p style="color:var(--muted);font-size:16px;margin-bottom:28px">Creá tu cuenta en 30 segundos y empezá la primera semana de tu programa — gratis, sin compromiso.</p>
-    <a href="/app" class="btn btn-primary btn-lg">Empezá gratis</a>
+    <a href="/app?crear=1" class="btn btn-primary btn-lg" data-empezar>Empezá gratis</a>
   </div>
 </section>
 
@@ -477,7 +477,7 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
   z = PROGRAMAS[p][1];
   var destino = '/app?zona=' + encodeURIComponent(z) + '&p=' + encodeURIComponent(p);
   try { localStorage.setItem('sf_shared_link', JSON.stringify({ p: p, z: z, at: Date.now() })); } catch(e){}
-  Array.prototype.forEach.call(document.querySelectorAll('a[href="/app"]'), function(a){ a.setAttribute('href', destino); });
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-empezar]'), function(a){ a.setAttribute('href', destino); });
   var box = document.getElementById('sharedBanner');
   if (box) {
     box.className = 'shared-banner';
