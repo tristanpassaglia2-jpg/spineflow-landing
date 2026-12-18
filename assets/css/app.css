@@ -369,3 +369,23 @@ body.dark .body-lines{stroke:#55686d}
   .home-profiles{padding:18px}
   .profile-card{min-height:0}
 }
+
+/* ══════════ 18/12 (2): botón para médicos · instalar en el celular ══════════ */
+.home-doctor{display:flex;align-items:center;gap:14px;background:var(--nav,#071a20);color:#fff;border-radius:18px;padding:16px 18px;margin:6px 0 12px;text-decoration:none}
+.home-doctor:hover{filter:brightness(1.12)}
+.home-doctor-ico{font-size:30px;line-height:1}
+.home-doctor strong{display:block;font-size:18px}
+.home-doctor small{display:block;font-size:14px;color:#a9c0c3;margin-top:2px}
+.home-doctor-go{margin-left:auto;font-size:28px;font-weight:900;color:#7fd8cf}
+.home-qr b{font-weight:800}
+.inst-card{background:linear-gradient(135deg,#0f8b84,#0d7772);color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:18px;display:grid;gap:12px}
+.inst-head{display:flex;gap:12px;align-items:flex-start}
+.inst-ico{font-size:30px;line-height:1}
+.inst-head strong{display:block;font-size:19px}
+.inst-head p{margin:4px 0 0;font-size:15px;opacity:.92}
+.inst-steps{list-style:none;counter-reset:ist;display:grid;gap:9px;margin:0;padding:0}
+.inst-steps li{counter-increment:ist;display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.4}
+.inst-steps li:before{content:counter(ist);flex:0 0 26px;height:26px;border-radius:50%;background:#fff;color:#0d7772;font-weight:850;font-size:13px;display:grid;place-items:center}
+.inst-share{display:inline-block;border:1.5px solid #fff;border-radius:5px;padding:0 4px;font-size:12px}
+.inst-btn{background:#fff;color:#0d7772;font-size:17px;padding:14px;justify-self:start}
+.inst-later{justify-self:start;color:#e6f6f4;padding:6px 0;font-size:14px;text-decoration:underline}
