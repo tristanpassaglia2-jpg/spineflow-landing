@@ -323,3 +323,49 @@ body.dark .ai-voz{color:var(--ink)}
 
 /* Portada de la app: un solo "Empezá gratis" (en el centro) y "Ingresar" arriba, también en el celu */
 @media(max-width:780px){.landing-nav .landing-login{display:inline-flex}}
+
+/* ══════════ INICIO 18/12/2026: QR del médico · ¿Dónde te duele? · Programas por perfil ══════════ */
+.home>.eyebrow{margin-bottom:8px}
+.home-qr{display:flex;gap:14px;align-items:center;background:#f2fbf8;border:1.5px solid #bfe5dc;border-radius:18px;padding:16px 18px;margin:6px 0 0}
+.home-qr-ico{font-size:30px;line-height:1;flex:0 0 auto}
+.home-qr strong{display:block;font-size:18px}
+.home-qr p{margin:4px 0 0;font-size:16px;color:var(--ink)}
+.home-qr a{color:var(--teal);font-weight:750;text-decoration:underline}
+.home-trial{margin-top:6px}
+.home-block{margin-top:30px}
+.home-head h1{font-size:clamp(36px,6vw,54px)}
+.home-lead{margin:10px 0 0;font-size:clamp(19px,2.6vw,24px);line-height:1.35;font-weight:750;color:var(--ink);max-width:660px}
+.home-grid{grid-template-columns:minmax(260px,420px) 1fr;align-items:start}
+.home-body{padding:14px}
+.body-map{max-width:400px}
+.body-figure{fill:#eadfd5;stroke:#c9b6a6;stroke-width:1.5;stroke-linejoin:round}
+.body-lines{fill:none;stroke:#c9b6a6;stroke-width:2;stroke-linecap:round}
+.body-lines line{stroke-dasharray:2 7;stroke-width:3}
+.body-zone .zf{opacity:.55;stroke:#fff;stroke-width:2.5;transition:opacity .2s,stroke .2s}
+.body-zone:hover .zf,.body-zone:focus .zf{opacity:.92;stroke:var(--ink)}
+.body-zone .zline{stroke-width:2;stroke-dasharray:3 3}
+.body-zone .zl{font:800 18px Inter,ui-sans-serif,-apple-system,sans-serif}
+.body-zone:hover .zl,.body-zone:focus .zl{text-decoration:underline}
+.home-side-title{font-weight:800;font-size:16px;margin:4px 0 10px}
+.home-zone{font-size:18px;min-height:60px}
+.home-profiles{background:linear-gradient(160deg,#eaf6f4,#f7f4ee);border:1px solid var(--line);border-radius:24px;padding:22px}
+.home-profiles h2{margin:0;font-size:clamp(24px,3.4vw,30px);letter-spacing:-.02em}
+.home-profiles>p{margin:6px 0 16px;font-size:16px}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.profile-card{display:grid;gap:6px;justify-items:start;align-content:start;text-align:left;width:100%;border:1px solid var(--line);border-left:6px solid #0f8b84;background:#fff;color:var(--ink);border-radius:18px;padding:18px;min-height:120px;cursor:pointer}
+.profile-card:hover{box-shadow:0 0 0 3px var(--mint);border-color:var(--teal)}
+.profile-ico{font-size:28px;line-height:1}
+.profile-card strong{font-size:18px;line-height:1.25}
+.profile-card span:last-child{font-size:15px;color:var(--muted)}
+body.dark .home-qr{background:#12302a;border-color:#24464b}
+body.dark .home-profiles{background:#0f262b;border-color:#24464b}
+body.dark .profile-card{background:#0d2228;color:var(--ink)}
+body.dark .body-figure{fill:#3a4a4f;stroke:#55686d}
+body.dark .body-lines{stroke:#55686d}
+@media(max-width:780px){
+  .home-grid{grid-template-columns:1fr}
+  .home-body{padding:8px}
+  .body-map{max-width:360px;margin:0 auto}
+  .home-profiles{padding:18px}
+  .profile-card{min-height:0}
+}
