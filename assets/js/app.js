@@ -136,6 +136,18 @@
   const SHARE_ZONE_NAMES = { cervical: 'el cuello', dorsal: 'la espalda', lumbar: 'la cintura', '+60': 'mantenerme fuerte y activo' };
 
   // Lee el link compartido (?p=lumbalgia o ?zona=lumbar) y lo guarda hasta que la persona entre a su cuenta
+  // Botones de la portada (spineflow.org): ?crear=1 → crear cuenta, ?entrar=1 → ingresar
+  function landingEntry() {
+    try {
+      const q = new URLSearchParams(location.search);
+      const v = q.has('crear') ? 'register' : (q.has('entrar') ? 'login' : '');
+      if (!v) return '';
+      q.delete('crear'); q.delete('entrar');
+      const rest = q.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+      return v;
+    } catch { return ''; }
+  }
   function captureSharedLink() {
     try {
       const q = new URLSearchParams(location.search);
@@ -230,8 +242,8 @@
 
   const phases = ['Posición inicial', 'Movimiento', 'Pausa', 'Retorno', 'Repetición'];
   // Navegación simple: 3 pestañas (16/12/2026)
-  const icons = { dashboard:'⌂', last:'▶', assistant:'✦', account:'☺' };
-  const labels = { dashboard:'Inicio', last:'Mi última sesión', assistant:'Asistente', account:'Mi cuenta' };
+  const icons = { dashboard:'⌂', last:'▶', assistant:'💬', account:'☺' };
+  const labels = { dashboard:'Inicio', last:'Mi última sesión', assistant:'Tu asistente personal', account:'Mi cuenta' };
   const NAV_OF = { zone:'dashboard', pathology:'dashboard', exercise:'dashboard' };
 
   /* ══════════════════════════════════════
@@ -240,6 +252,7 @@
   async function init() {
     document.body.classList.toggle('dark', state.dark);
     captureSharedLink();
+    const entrada = landingEntry();
     try {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
@@ -259,8 +272,11 @@
       state.exercises = await e.json(); state.regions = await r.json();
       try { if (seq && seq.ok) state.sequences = await seq.json(); } catch { state.sequences = {}; }
       try { if (prg && prg.ok) { const p = await prg.json(); state.programs = p.programs || {}; } } catch { state.programs = {}; }
+      // Programas por fases (post cirugía): cada "semana" es una fase y se muestra así
+      for (const pr of Object.values(state.programs)) for (const w of (pr.weeks || [])) w._phase = !!pr.phase_based;
       // Llegó por un link compartido y no tiene cuenta: directo a crear cuenta
       if (!state.user && pendingShared()) { state.view = 'login'; state.authView = 'register'; }
+      else if (!state.user && entrada) { state.view = 'login'; state.authView = entrada; }
       // Con cuenta abierta: link compartido o QR primero; si no, Mi última sesión (o Inicio si es nuevo)
       if (state.user && !(sharedRedirect() || trialRedirect())) state.view = homeView();
       render();
@@ -414,7 +430,8 @@
     if (error) return showAuthMsg(translateError(error.message), 'error');
     showAuthMsg('✅ Si esa cuenta existe, te mandamos un email para resetear tu contraseña.', 'success');
   }
-  async function logout() {
+  async function logout(keepChat) {
+    if (keepChat !== true) aiReset();
     await sb.auth.signOut();
     state.user = null; state.displayName = '';
     state.favorites = []; state.history = [];
@@ -435,7 +452,7 @@
     if (!state.user) { state.view = 'login'; return renderLogin(); }
     if (state.deviceBlocked) return renderDeviceBlocked();
     app.innerHTML = shell(page()); bindShell(); bindPage();
-    if (state.view === 'assistant') bindAssistant(); else if (chat.listening) aiMicStop();
+    if (state.view === 'assistant') bindAssistant(); else { if (chat.listening) aiMicStop(); aiSpeakStop(); }
   }
   function renderDeviceBlocked() {
     app.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f0fafa"><div style="background:#fff;border-radius:20px;box-shadow:0 8px 32px rgba(0,128,128,0.10);max-width:480px;width:100%;text-align:center;padding:48px 32px"><div style="width:64px;height:64px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:1.8rem">⚠️</div><h1 style="font-size:1.4rem;color:#92400e;margin-bottom:12px">Límite de dispositivos</h1><p style="color:#475569;line-height:1.6;margin-bottom:24px">Ya tenés <strong>2 dispositivos</strong> conectados a tu cuenta.<br>Para usar SpineFlow acá, cerrá sesión en otro dispositivo.</p><button class="btn btn-primary" style="padding:14px 32px;border-radius:12px;font-size:1rem" onclick="location.reload()">Reintentar</button><br><button class="btn btn-light" style="margin-top:12px;padding:10px 24px;font-size:.9rem" id="btnLogoutDevice">Cerrar sesión acá</button></div></div>`;
@@ -445,10 +462,10 @@
   /* ── Landing ── */
   function renderLanding() {
     app.innerHTML = `<div class="landing">
-      <nav class="landing-nav"><div class="brand"><span class="brand-mark">SF</span>SpineFlow</div><div class="landing-actions"><button class="btn btn-light" data-action="login">Ingresar</button><button class="btn btn-primary" data-action="register">Comenzar</button></div></nav>
-      <main class="hero"><div class="hero-copy"><p class="eyebrow">Rehabilitación de columna · Guiada y progresiva</p><h1>Volvé a moverte con <span>confianza.</span></h1><p>Un programa clínico claro para acompañar tu recuperación cervical, dorsal, lumbar o adultos +60. 100 ejercicios específicos, seguimiento y una guía humana en cada paso.</p><div class="hero-actions"><button class="btn btn-primary" data-action="register">Crear mi cuenta gratis →</button><button class="btn btn-light" data-action="login">Ya tengo una cuenta</button></div><div class="trust-row"><span>Diseño clínico</span><span>Progreso medible</span><span>En casa o consultorio</span></div></div>
-      <div class="hero-visual"><img class="hero-photo" src="media/coach/mi-profe.webp" alt="Mis profes, guías de SpineFlow"><div class="coach-badge"><span class="coach-dot"></span><div><strong>Mis profes</strong><span>Tu guía en los 100 ejercicios</span></div></div></div></main>
-      <section class="proof-strip"><div><strong>100</strong><span>ejercicios específicos</span></div><div><strong>4</strong><span>módulos SpineFlow</span></div><div><strong>14</strong><span>programas por patología</span></div><div><strong>1-5</strong><span>fases visuales por ejercicio</span></div></section>
+      <nav class="landing-nav"><div class="brand"><span class="brand-mark">SF</span>SpineFlow</div><div class="landing-actions"><button class="btn btn-light landing-login" data-action="login">Ingresar</button></div></nav>
+      <main class="hero"><div class="hero-copy"><p class="eyebrow">Rehabilitación de columna · Guiada y progresiva</p><h1>Volvé a moverte con <span>confianza.</span></h1><p>Un programa clínico claro para acompañar tu recuperación cervical, dorsal, lumbar o adultos +60. 100 ejercicios específicos, seguimiento y una guía humana en cada paso.</p><div class="hero-actions"><button class="btn btn-primary" data-action="register">Empezá gratis →</button><button class="btn btn-light" data-action="login">Ya tengo una cuenta</button></div><div class="trust-row"><span>Diseño clínico</span><span>Progreso medible</span><span>En casa o consultorio</span></div></div>
+      <div class="hero-visual"><img class="hero-photo" src="media/coach/mi-profe.webp" alt="Tu profe de SpineFlow"><div class="coach-badge"><span class="coach-dot"></span><div><strong>Tu profe</strong><span>Te guía en los 100 ejercicios</span></div></div></div></main>
+      <section class="proof-strip"><div><strong>100</strong><span>ejercicios específicos</span></div><div><strong>4</strong><span>módulos SpineFlow</span></div><div><strong>18</strong><span>programas por patología</span></div><div><strong>1-5</strong><span>fases visuales por ejercicio</span></div></section>
     </div>`;
     app.addEventListener('click', landingClick, { once: true });
   }
@@ -511,8 +528,10 @@
   ══════════════════════════════════════ */
   function shell(content) {
     const active = NAV_OF[state.view] || state.view;
-    const nav = Object.keys(labels).map(v => `<button class="nav-item ${active===v?'active':''}" data-view="${v}"><span class="nav-icon">${icons[v]}</span>${labels[v]}</button>`).join('');
-    const tabs = Object.keys(labels).map(v => `<button class="tab-item ${active===v?'active':''}" data-view="${v}" ${active===v?'aria-current="page"':''}><span class="tab-icon" aria-hidden="true">${icons[v]}</span><span>${labels[v]}</span></button>`).join('');
+    // La asistente lleva la cara de la profe y un color propio para que se vea bien
+    const iconOf = v => v === 'assistant' ? '<span class="ai-face tab-face"></span>' : icons[v];
+    const nav = Object.keys(labels).map(v => `<button class="nav-item ${active===v?'active':''}${v==='assistant'?' nav-ai':''}" data-view="${v}"><span class="nav-icon">${iconOf(v)}</span>${labels[v]}</button>`).join('');
+    const tabs = Object.keys(labels).map(v => `<button class="tab-item ${active===v?'active':''}${v==='assistant'?' tab-ai':''}" data-view="${v}" ${active===v?'aria-current="page"':''}><span class="tab-icon" aria-hidden="true">${iconOf(v)}</span><span class="tab-label">${labels[v]}</span></button>`).join('');
     const name = state.displayName || state.user?.email?.split('@')[0] || '';
     const initial = name.charAt(0).toUpperCase() || 'U';
     return `<div class="shell view-${state.view}"><aside class="sidebar" id="sidebar"><div class="brand"><span class="brand-mark">SF</span>SpineFlow</div><nav class="nav-list">${nav}</nav></aside><main class="main"><header class="topbar"><div class="topbar-brand"><span class="brand-mark">SF</span><strong>${labels[state.view] || 'SpineFlow'}</strong></div><div class="top-actions"><button class="btn btn-light top-share" data-share title="Compartí SpineFlow" aria-label="Compartí SpineFlow">💬<span class="top-share-label"> Compartir</span></button><button class="btn btn-light" data-dark title="Cambiar tema">${state.dark?'☀':'☾'}</button><button class="profile-dot" data-view="account" aria-label="Mi cuenta" title="${name}">${initial}</button></div></header><div class="content">${content}</div></main><nav class="tabbar" aria-label="Menú principal">${tabs}</nav></div>`;
@@ -636,7 +655,8 @@
     return s ? { week: w, session: s } : null;
   }
   // Número de sesión dentro de su semana ("Sesión 1 de 3"), más claro que el número corrido
-  function sesLabel(x) { return `Semana ${x.week.number} · Sesión ${x.week.sessions.indexOf(x.session) + 1} de ${x.week.sessions.length}`; }
+  function stageLabel(w) { return `${w._phase ? 'Fase' : 'Semana'} ${w.number}`; }
+  function sesLabel(x) { return `${stageLabel(x.week)} · Sesión ${x.week.sessions.indexOf(x.session) + 1} de ${x.week.sessions.length}`; }
   /* Tarjeta de arranque: Seguir / Más suave / Más exigente ANTES de empezar.
      Así el que está entrenado saltea lo básico y el que viene costando baja un escalón.
      Más exigente se apaga si el último dolor (marcado al terminar una sesión) fue 7 o más. */
@@ -653,8 +673,8 @@
     const mainLabel = pos.finished ? 'Repetir' : (first ? 'Empezar' : 'Continuar');
     const question = first ? '¿Ya entrenás y esto te va a quedar fácil? Podés arrancar más arriba.' : '¿Cómo venís? Elegí antes de empezar.';
     const side = [];
-    if (easierS) side.push(sessionButton(pid, easierS.week, easierS.session, `◀ Más suave · Semana ${easierS.week.number}`, 'level-btn'));
-    if (harderS && !brakeOn) side.push(sessionButton(pid, harderS.week, harderS.session, `Más exigente · Semana ${harderS.week.number} ▶`, 'level-btn'));
+    if (easierS) side.push(sessionButton(pid, easierS.week, easierS.session, `◀ Más suave · ${stageLabel(easierS.week)}`, 'level-btn'));
+    if (harderS && !brakeOn) side.push(sessionButton(pid, harderS.week, harderS.session, `Más exigente · ${stageLabel(harderS.week)} ▶`, 'level-btn'));
     const brake = harderS && brakeOn ? `<p class="level-brake">Más exigente está apagado: tu último dolor fue ${lp}. Con 7 o más, mejor no subir hasta que baje.</p>` : '';
     const levels = (side.length || brake) ? `<div class="level-pick"><span class="level-q2">${question}</span>${side.length ? `<div class="level-row">${side.join('')}</div>` : ''}${brake}</div>` : '';
     return `<section class="card today-card"><span class="today-kicker">${kicker}</span><strong class="today-title">${sesLabel(next)} · ${next.session.duration_min} min</strong><span class="today-sub">${next.session.title}</span>${sessionButton(pid, next.week, next.session, mainLabel, 'btn-light today-btn')}${levels}</section>`;
@@ -732,7 +752,7 @@
     const cards = zone.paths.map(id => {
       const p = pathById(id);
       const trial = (state.trialPathologies || []).includes(id);
-      const badge = state.premium ? '' : (trial ? '<span class="pill free">Indicado por tu médico</span>' : (free ? '<span class="pill">Semana 1 gratis</span>' : ''));
+      const badge = state.premium ? '' : (trial ? '<span class="pill free">Indicado por tu médico</span>' : (free ? `<span class="pill">${state.programs[id]?.phase_based ? 'Fase 1' : 'Semana 1'} gratis</span>` : ''));
       return `<button class="zone-option" data-open-path="${id}"><strong>${plainName(id)}</strong><span class="zone-clinical">${p.title}</span>${badge}</button>`;
     }).join('');
     return `<button class="btn btn-dark back-button" data-view="dashboard">← Volver al cuerpo</button>
@@ -785,7 +805,7 @@
       }).join('');
       const doneW = w.sessions.filter(s => isSessionCompleted(s.id)).length;
       const status = weekCompleted(w) ? '✓ Hecha' : (isSessionUnlocked(w.sessions[0], w) ? `${doneW} de ${w.sessions.length}` : 'Premium');
-      return `<details class="card week-card"${wi === pos.wi ? ' open' : ''}><summary><span><strong>Semana ${w.number} · ${w.title}</strong><span class="muted week-goal">${w.goal}</span></span><span class="week-status">${status}</span></summary><p class="muted" style="margin:10px 0 0">${w.dose}</p>${w.note?`<div class="info-box" style="margin-top:12px"><p style="margin:0"><strong>Nota:</strong> ${w.note}</p></div>`:''}<div class="exercise-list" style="margin-top:14px">${sessionsHtml}</div>${w.pacing?`<p class="muted" style="margin-top:14px;font-size:.85rem;font-style:italic">${w.pacing}</p>`:''}</details>`;
+      return `<details class="card week-card"${wi === pos.wi ? ' open' : ''}><summary><span><strong>${w._phase ? w.title : `Semana ${w.number} · ${w.title}`}</strong><span class="muted week-goal">${w.goal}</span></span><span class="week-status">${status}</span></summary>${w.dose ? `<p class="muted" style="margin:10px 0 0">${w.dose}</p>` : ''}${w.note?`<div class="info-box" style="margin-top:12px"><p style="margin:0"><strong>Nota:</strong> ${w.note}</p></div>`:''}<div class="exercise-list" style="margin-top:14px">${sessionsHtml}</div>${w.pacing?`<p class="muted" style="margin-top:14px;font-size:.85rem;font-style:italic">${w.pacing}</p>`:''}</details>`;
     }).join('');
     return `${backToZone()}
       <div class="page-head"><div><p class="eyebrow">${plainName(path.id)}</p><h1>${path.title}</h1><p>${program.intro}</p></div></div>
@@ -910,22 +930,24 @@
   }
 
   /* ══════════════════════════════════════
-     ASISTENTE SPINEFLOW (no diagnostica ni receta)
+     TU ASISTENTE PERSONAL (no diagnostica ni receta)
      La conversación vive solo en la memoria de esta pantalla:
      no se guarda en el teléfono ni en Supabase. El informe solo viaja para que lo lean.
   ══════════════════════════════════════ */
-  const chat = { msgs: [], files: [], sending: false, remaining: null, remainingDay: null, draft: '', listening: false };
+  const chat = { msgs: [], files: [], sending: false, remaining: null, remainingDay: null, draft: '', repDraft: '', listening: false, speaking: null, speakSeq: 0, autoVoice: !!store.get('ai_voz', false) };
   // Dictado por voz del navegador (sin costo). Si el navegador no lo tiene, el botón 🎤 no aparece.
   const AI_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  // Lectura en voz alta de las respuestas (la voz del celu, sin costo).
+  const AI_TTS = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
   let aiRec = null;
-  const AI_BIENVENIDA = '¡Hola! Soy tu **Asistente SpineFlow**. Podés preguntarme sobre tus ejercicios, el dolor o la postura.\n\nTambién podés subir tu informe de resonancia, tomografía, radiografía o densitometría (una foto o un PDF) y te lo explico en criollo.' + (AI_SR ? '\n\nSi te resulta más cómodo, tocá el 🎤 y leeme tu informe en voz alta o preguntame hablando.' : '') + '\n\nNo diagnostico ni receto: eso lo hace tu médico.';
+  const AI_INPUTS = { chat: '#aiInput', report: '#aiRepText' };
+  const AI_BIENVENIDA = '¡Hola! Soy **tu asistente personal** de SpineFlow. Preguntame lo que quieras sobre tus ejercicios, el dolor o la postura.' + (AI_SR ? '\n\nPodés escribirme o tocar el 🎤 y hablarme.' : '') + (AI_TTS ? '\n\nSi preferís escuchar mis respuestas, tocá 🔊 Escuchar debajo de cada una.' : '') + '\n\n¿Tenés un informe de un estudio? Usá el recuadro de arriba y te lo explico en palabras simples.';
   const AI_SUGERENCIAS = [
-    ...(AI_SR ? [{ t: '🎤 Leeme tu informe en voz alta', mic: true }] : []),
-    { t: '📄 Subí tu informe', file: true },
-    { t: '¿Es normal que me duela un poco al hacer los ejercicios?' },
-    { t: '¿Qué significa tener una protrusión discal?' }
+    '¿Es normal que me duela un poco al hacer los ejercicios?',
+    '¿Qué significa tener una protrusión discal?'
   ];
   const AI_PDF_MAX = 2.5 * 1024 * 1024;
+  const AI_REP_MAX = 3800; // deja lugar al pedido de explicación (el servidor acepta 4000 por mensaje)
   function escHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function aiFormat(text){
     const bold = s => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -942,23 +964,32 @@
     flushP(); flushL();
     return html;
   }
+  function aiSpeakBtn(idx){
+    if (!AI_TTS) return '';
+    const on = chat.speaking === idx;
+    return `<button type="button" class="ai-speak${on ? ' on' : ''}" data-ai-speak="${idx}" aria-pressed="${on}">${on ? '⏹ Parar' : '🔊 Escuchar'}</button>`;
+  }
   function aiMsgsHtml(){
-    const bot = (html, cls = '') => `<div class="ai-row"><span class="ai-face" aria-hidden="true"></span><div class="ai-msg ai-bot${cls}">${html}</div></div>`;
-    const bubbles = [bot(aiFormat(AI_BIENVENIDA))];
-    for (const m of chat.msgs) {
+    const bot = (html, cls = '', extra = '') => `<div class="ai-row"><span class="ai-face" aria-hidden="true"></span><div class="ai-msg ai-bot${cls}">${html}${extra}</div></div>`;
+    const bubbles = [bot(aiFormat(AI_BIENVENIDA), '', aiSpeakBtn(-1))];
+    chat.msgs.forEach((m, i) => {
       if (m.role === 'user') {
         const files = (m.files || []).map(n => `<span class="ai-filetag">📄 ${escHtml(n)}</span>`).join(' ');
-        bubbles.push(`<div class="ai-msg ai-user">${escHtml(m.text).replace(/\n/g, '<br>')}${files ? '<br>' + files : ''}</div>`);
+        const shown = m.show || m.text;
+        bubbles.push(`<div class="ai-msg ai-user${m.failed ? ' ai-failed' : ''}">${escHtml(shown).replace(/\n/g, '<br>')}${files ? '<br>' + files : ''}${m.failed ? '<span class="ai-failed-tag">No se envió</span>' : ''}</div>`);
+      } else if (m.error) {
+        const btn = m.relogin ? '<button type="button" class="btn btn-primary ai-relogin" data-ai-relogin>Volver a entrar</button>' : '';
+        bubbles.push(bot(aiFormat(m.text), m.soft ? '' : ' ai-err', btn));
       } else {
-        bubbles.push(bot(aiFormat(m.text), m.error && !m.soft ? ' ai-err' : ''));
+        bubbles.push(bot(aiFormat(m.text), '', aiSpeakBtn(i)));
       }
-    }
+    });
     if (chat.sending) bubbles.push(bot('Leyendo y escribiendo…', ' ai-typing'));
     return bubbles.join('');
   }
   function aiChipsHtml(){
     if (chat.msgs.length) return '';
-    return AI_SUGERENCIAS.map((s, i) => `<button type="button" class="ai-chip" data-ai-chip="${i}">${escHtml(s.t)}</button>`).join('');
+    return AI_SUGERENCIAS.map((t, i) => `<button type="button" class="ai-chip" data-ai-chip="${i}">${escHtml(t)}</button>`).join('');
   }
   function aiFilesHtml(){
     return chat.files.map((f, i) => `<span class="ai-file">📄 ${escHtml(f.name)}<button type="button" data-ai-rm="${i}" aria-label="Sacar archivo">✕</button></span>`).join('');
@@ -969,28 +1000,51 @@
       quedan = ` Te quedan <strong>${chat.remaining}</strong> consultas este mes.`;
       if (typeof chat.remainingDay === 'number' && chat.remainingDay < chat.remaining) quedan += ` Hoy te quedan ${chat.remainingDay}.`;
     }
-    return `No reemplaza la consulta con tu médico. Si tenés pérdida de fuerza, problemas para orinar o fiebre con dolor de espalda, andá hoy a una guardia.${quedan}`;
+    return `Tu asistente no diagnostica ni receta y no reemplaza la consulta con tu médico. Si tenés pérdida de fuerza, problemas para orinar o fiebre con dolor de espalda, andá hoy a una guardia.${quedan}`;
+  }
+  function aiMicBtn(target, big){
+    if (!AI_SR) return '';
+    const on = chat.listening === target;
+    const id = target === 'report' ? 'aiRepMic' : 'aiMic';
+    if (big) return `<button type="button" class="btn ai-big ai-big-mic${on ? ' on' : ''}" id="${id}" aria-pressed="${on}">${on ? '⏹ Terminé de leer' : '🎤 Leé tu informe en voz alta'}</button>`;
+    return `<button type="button" class="btn btn-light ai-mic${on ? ' on' : ''}" id="${id}" title="Hablar en vez de escribir" aria-label="${on ? 'Terminar de dictar' : 'Hablar en vez de escribir'}" aria-pressed="${on}">${on ? '⏹' : '🎤'}</button>`;
   }
   function assistantPage(){
-    const head = `<div class="page-head"><div class="ai-head"><span class="ai-face ai-face-lg" role="img" aria-label="Tu Asistente SpineFlow"></span><div><p class="eyebrow">Tu asistente</p><h1>Asistente SpineFlow <span class="ai-tag">(no diagnostica ni receta)</span></h1><p>Preguntale sobre tus ejercicios y tu dolor, o subí tu informe y te lo explica en criollo.</p></div></div></div>`;
+    const head = `<div class="page-head"><div class="ai-head"><span class="ai-face ai-face-lg" role="img" aria-label="Tu asistente personal"></span><div><p class="eyebrow">SpineFlow</p><h1>Tu asistente personal</h1><p>Preguntale sobre tus ejercicios y tu dolor, o pasale tu informe y te lo explica en palabras simples.</p></div></div></div>`;
     if (!state.premium) {
-      return head + `<section class="card ai-locked"><span class="pill pill-premium">Premium</span><h3>La Asistente es parte de SpineFlow Premium</h3><p class="muted">Con Premium podés hacerle preguntas sobre tus ejercicios y tu dolor, y subir tu informe de resonancia o densitometría para que te lo explique en palabras simples.</p><button class="btn btn-gold" data-premium>Ver Premium</button></section>`;
+      return head + `<section class="card ai-locked"><span class="pill pill-premium">Premium</span><h3>Tu asistente personal es parte de SpineFlow Premium</h3><p class="muted">Con Premium podés hacerle preguntas sobre tus ejercicios y tu dolor, y pasarle tu informe de resonancia, tomografía o densitometría para que te lo explique en palabras simples.</p><button class="btn btn-gold" data-premium>Ver Premium</button></section>`;
     }
-    return head + `<section class="card ai-chat">
-      <div class="ai-notice">🔒 SpineFlow no guarda tu informe: lo leemos solo para explicártelo. Esta conversación se borra al cerrar o recargar la app.</div>
+    const repOn = chat.listening === 'report';
+    const report = `<section class="card ai-report" id="aiReport">
+      <h2 class="ai-rep-title">📄 ¿Tenés un informe de un estudio y no entendés nada?</h2>
+      <p class="ai-rep-lead">Leémelo y te lo explico, o copialo y pegalo acá 👇</p>
+      <div class="ai-rep-actions">
+        ${aiMicBtn('report', true)}
+        <button type="button" class="btn ai-big" id="aiCamBtn">📸 Sacale una foto</button>
+        <button type="button" class="btn ai-big" id="aiFileBtn">📄 Elegí una foto o un PDF</button>
+      </div>
+      <input type="file" id="aiCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="aiFile" accept="image/*,application/pdf" multiple hidden>
+      <div class="ai-listening" id="aiRepListen"${repOn ? '' : ' hidden'}><span class="ai-rec-dot"></span>Te escucho. Leé tu informe tranquilo y tocá ⏹ cuando termines. Revisá el texto antes de enviar.</div>
+      <textarea id="aiRepText" class="ai-rep-text" rows="6" maxlength="${AI_REP_MAX}" placeholder="Pegá acá el texto de tu informe. En el celu: mantené apretado y tocá Pegar.">${escHtml(chat.repDraft)}</textarea>
+      <div class="ai-files" id="aiFiles">${aiFilesHtml()}</div>
+      <button type="button" class="btn btn-primary ai-rep-send" id="aiRepSend"${chat.sending ? ' disabled' : ''}>Explicame mi informe</button>
+      ${AI_SR ? '' : '<p class="ai-tip muted">¿Preferís leerlo en voz alta? Tocá el 🎤 del teclado del celu y leé tu informe: se escribe solo.</p>'}
+      <p class="ai-tip muted">Si tu informe tiene varias páginas, mandá hasta 3 fotos juntas o un PDF. 🔒 No guardamos tu informe: lo leemos solo para explicártelo.</p>
+    </section>`;
+    const voz = AI_TTS ? `<label class="ai-voz"><input type="checkbox" id="aiVoz"${chat.autoVoice ? ' checked' : ''}> 🔊 Leerme las respuestas en voz alta</label>` : '';
+    const chatOn = chat.listening === 'chat';
+    return head + report + `<section class="card ai-chat" id="aiChat">
+      <div class="ai-chat-head"><h2>💬 Preguntale a tu asistente</h2>${voz}</div>
       <div class="ai-msgs" id="aiMsgs" aria-live="polite">${aiMsgsHtml()}</div>
       <div class="ai-chips" id="aiChips">${aiChipsHtml()}</div>
-      <div class="ai-files" id="aiFiles">${aiFilesHtml()}</div>
-      <div class="ai-listening" id="aiListen"${chat.listening ? '' : ' hidden'}><span class="ai-rec-dot"></span>Te escucho. Leé tu informe o hacé tu pregunta, y tocá ⏹ cuando termines. Revisá el texto antes de enviar.</div>
-      <form class="ai-form${AI_SR ? ' has-mic' : ''}" id="aiForm">
-        <button type="button" class="btn btn-light ai-attach" id="aiAttach" title="Subir informe (foto o PDF)" aria-label="Subir informe">📎</button>${AI_SR ? `
-        <button type="button" class="btn btn-light ai-mic${chat.listening ? ' on' : ''}" id="aiMic" title="Dictar con la voz" aria-label="${chat.listening ? 'Terminar de dictar' : 'Dictar con la voz'}" aria-pressed="${chat.listening}">${chat.listening ? '⏹' : '🎤'}</button>` : ''}
-        <input type="file" id="aiFile" accept="image/*,application/pdf" multiple hidden>
-        <textarea id="aiInput" rows="1" maxlength="4000" placeholder="${AI_SR ? 'Escribí, dictá con 🎤 o pegá tu informe' : 'Escribí tu pregunta o pegá el texto de tu informe'}">${escHtml(chat.draft)}</textarea>
+      <div class="ai-listening" id="aiListen"${chatOn ? '' : ' hidden'}><span class="ai-rec-dot"></span>Te escucho. Hacé tu pregunta y tocá ⏹ cuando termines.</div>
+      <form class="ai-form${AI_SR ? ' has-mic' : ''}" id="aiForm">${aiMicBtn('chat', false)}
+        <textarea id="aiInput" rows="1" maxlength="4000" placeholder="${AI_SR ? 'Escribí tu pregunta o tocá 🎤' : 'Escribí tu pregunta'}">${escHtml(chat.draft)}</textarea>
         <button type="submit" class="btn btn-primary ai-send" id="aiSend"${chat.sending ? ' disabled' : ''}>Enviar</button>
       </form>
       <p class="ai-foot muted" id="aiFoot">${aiFootText()}</p>
-      <p class="ai-foot muted">Si tu informe tiene varias páginas, mandá hasta 3 fotos juntas o un PDF.</p>
+      <p class="ai-foot muted">🔒 Esta conversación se borra al cerrar o recargar la app.</p>
     </section>`;
   }
   function aiRefresh(scrollToLast){
@@ -1000,8 +1054,16 @@
     const files = $('#aiFiles'); if (files) files.innerHTML = aiFilesHtml();
     const foot = $('#aiFoot'); if (foot) foot.innerHTML = aiFootText();
     const send = $('#aiSend'); if (send) send.disabled = chat.sending;
+    const rep = $('#aiRepSend'); if (rep) rep.disabled = chat.sending;
+    const inp = $('#aiInput'); if (inp && inp.value !== chat.draft) { inp.value = chat.draft; aiAutosize(inp); }
+    const rt = $('#aiRepText'); if (rt && rt.value !== chat.repDraft) rt.value = chat.repDraft;
     bindAssistantDynamic();
     if (scrollToLast) box.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // Se usa al cerrar sesión, para que la próxima persona que use este celu no vea la charla.
+  function aiReset(){
+    aiMicStop(); aiSpeakStop();
+    chat.msgs = []; chat.files = []; chat.draft = ''; chat.repDraft = ''; chat.remaining = null; chat.remainingDay = null;
   }
   function aiAutosize(el){ el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 160) + 'px'; }
   function aiReadFile(file){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
@@ -1030,50 +1092,172 @@
       catch { toast('No pudimos leer esa foto. Probá con una captura de pantalla.'); }
     }
     aiRefresh();
+    if (chat.files.length) toast('Listo. Tocá «Explicame mi informe»');
   }
-  async function aiSend(presetText){
+  // Pide la sesión y la renueva sola si está por vencer (en el iPhone vence cuando la app queda en segundo plano).
+  async function aiToken(force){
+    let session = null;
+    try { ({ data: { session } } = await sb.auth.getSession()); } catch {}
+    const restante = session?.expires_at ? session.expires_at * 1000 - Date.now() : -1;
+    if (force || !session || restante < 60000) {
+      try { const { data } = await sb.auth.refreshSession(); if (data?.session?.access_token) return data.session.access_token; } catch {}
+      if (force || !session || restante <= 0) return null;
+    }
+    return session.access_token;
+  }
+  function aiNeedLogin(){ const e = new Error('Por seguridad tenés que volver a entrar a tu cuenta. Tocá «Volver a entrar», ingresá con tu email y contraseña, y después volvé a Tu asistente personal: lo que escribiste va a seguir ahí.'); e.relogin = true; return e; }
+  function aiPost(payload, token){
+    return fetch('/api/asistente', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify(payload) });
+  }
+  // Destraba la voz en el iPhone: tiene que arrancar dentro del toque de la persona.
+  function aiUnlockVoice(){
+    if (!AI_TTS) return;
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {}
+  }
+  // opts: { text, show, files, from: 'chat' | 'report', typed }
+  async function aiSend(opts){
     if (chat.sending) return;
-    aiMicStop();
-    const input = $('#aiInput');
-    let text = (typeof presetText === 'string' ? presetText : (input?.value || '')).trim();
-    if (!text && !chat.files.length) return;
-    if (!text) text = 'Te subo mi informe. ¿Me lo explicás?';
-    const files = chat.files; chat.files = [];
-    const mine = { role: 'user', text, files: files.map(f => f.name) };
+    aiMicStop(); aiSpeakStop();
+    if (chat.autoVoice) aiUnlockVoice();
+    const files = opts.files || [];
+    const mine = { role: 'user', text: opts.text, show: opts.show, files: files.map(f => f.name) };
     chat.msgs.push(mine);
-    chat.draft = ''; if (input) { input.value = ''; aiAutosize(input); }
+    if (opts.from === 'report') { chat.files = []; chat.repDraft = ''; } else { chat.draft = ''; }
     chat.sending = true; aiRefresh(true);
+    // Si algo falla, el mensaje no cuenta para la charla y lo que escribió vuelve a su lugar.
+    const fallo = () => {
+      mine.failed = true;
+      if (opts.from === 'report') { if (!chat.repDraft) chat.repDraft = opts.typed || ''; if (!chat.files.length) chat.files = files; }
+      else if (!chat.draft) chat.draft = opts.typed || '';
+    };
     try {
-      const { data: { session } } = await sb.auth.getSession();
-      const token = session?.access_token;
-      if (!token) throw new Error('Tu sesión venció. Cerrá sesión y volvé a entrar.');
-      const history = chat.msgs.filter(m => !m.error).map(m => ({
+      let token = await aiToken(false);
+      if (!token) throw aiNeedLogin();
+      const history = chat.msgs.filter(m => !m.error && !m.failed).map(m => ({
         role: m.role,
         text: m.text + (m !== mine && m.files && m.files.length ? '\n\n[El paciente adjuntó su informe en este mensaje]' : '')
       }));
-      const r = await fetch('/api/asistente', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-        body: JSON.stringify({ messages: history, attachments: files.map(f => ({ media_type: f.media_type, data: f.data })) })
-      });
+      const payload = { messages: history, attachments: files.map(f => ({ media_type: f.media_type, data: f.data })) };
+      let r = await aiPost(payload, token);
+      if (r.status === 401) {
+        token = await aiToken(true);
+        if (!token) throw aiNeedLogin();
+        r = await aiPost(payload, token);
+        if (r.status === 401) throw aiNeedLogin();
+      }
       let data = {}; try { data = await r.json(); } catch {}
       if (typeof data.remaining === 'number') chat.remaining = data.remaining;
       if (typeof data.remaining_day === 'number') chat.remainingDay = data.remaining_day;
-      if (r.status === 429 && data.error) { chat.msgs.push({ role: 'assistant', text: data.error, error: true, soft: true }); return; }
+      if (r.status === 429 && data.error) { fallo(); chat.msgs.push({ role: 'assistant', text: data.error, error: true, soft: true }); return; }
       if (r.status === 413) throw new Error('El archivo es muy pesado. Probá con una foto más liviana o pegá el texto.');
-      if (!r.ok || !data.reply) throw new Error(data.error || 'La asistente tuvo un problema. Probá de nuevo en un rato.');
+      if (!r.ok || !data.reply) throw new Error(data.error || 'Tu asistente tuvo un problema. Probá de nuevo en un rato.');
       chat.msgs.push({ role: 'assistant', text: data.reply });
+      if (chat.autoVoice) aiSpeak(chat.msgs.length - 1);
     } catch (e) {
-      const msg = (e instanceof TypeError) ? 'No pudimos conectarnos. Revisá tu internet y probá de nuevo.' : (e?.message || 'La asistente tuvo un problema. Probá de nuevo en un rato.');
-      chat.msgs.push({ role: 'assistant', text: msg, error: true });
+      fallo();
+      const msg = (e instanceof TypeError) ? 'No pudimos conectarnos. Revisá tu internet y probá de nuevo: lo que escribiste quedó guardado.' : (e?.message || 'Tu asistente tuvo un problema. Probá de nuevo en un rato.');
+      chat.msgs.push({ role: 'assistant', text: msg, error: true, relogin: !!e?.relogin });
     } finally {
       chat.sending = false; aiRefresh(true);
     }
   }
+  function aiSendChat(preset){
+    const input = $('#aiInput');
+    const typed = (typeof preset === 'string' ? preset : (input?.value || '')).trim();
+    if (!typed) { input?.focus(); return; }
+    aiSend({ text: typed, typed: typeof preset === 'string' ? '' : typed, from: 'chat' });
+  }
+  function aiSendReport(){
+    const typed = ($('#aiRepText')?.value || '').trim();
+    const files = chat.files;
+    if (!typed && !files.length) { toast('Pegá el texto, leelo en voz alta o subí una foto de tu informe'); $('#aiRepText')?.focus(); return; }
+    let text, show;
+    if (files.length && typed) { text = 'Te subo mi informe. ¿Me lo explicás?\n\nTambién te copio el texto:\n\n' + typed; show = '📄 Te paso mi informe para que me lo expliques.'; }
+    else if (files.length) { text = 'Te subo mi informe. ¿Me lo explicás?'; show = '📄 Te paso mi informe para que me lo expliques.'; }
+    else { text = 'Este es el texto de mi informe. ¿Me lo explicás?\n\n' + typed; show = '📄 Te paso el texto de mi informe para que me lo expliques:\n' + (typed.length > 160 ? typed.slice(0, 160) + '…' : typed); }
+    aiSend({ text, show, files, typed, from: 'report' });
+  }
+  /* ── Escuchar las respuestas ── */
+  function aiSpeakText(t){
+    return String(t || '')
+      .replace(/\*\*/g, '')
+      .replace(/^\s*(?:[-•]|\*)\s+/gm, '')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/[#_`>]/g, '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
+      .replace(/\s*\n+\s*/g, '. ')
+      .replace(/([.!?:;])(\s*\.)+/g, '$1')
+      .replace(/\s+/g, ' ')
+      .replace(/\s+([.,!?;:])/g, '$1')
+      .trim();
+  }
+  // En tramos cortos: algunos celulares cortan la voz si el texto es muy largo.
+  function aiChunks(t){
+    const out = []; let cur = '';
+    const add = s => { s = s.trim(); if (!s) return; if ((cur + ' ' + s).length > 220 && cur) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s; };
+    for (const frase of (t.match(/[^.!?;:]+[.!?;:]*/g) || [])) {
+      if (frase.length <= 260) { add(frase); continue; }
+      for (const parte of frase.match(/[^,]+,?/g) || []) {
+        if (parte.length <= 260) { add(parte); continue; }
+        for (const pedazo of parte.match(/(?:\S+\s*){1,30}/g) || []) add(pedazo);
+      }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function aiSpeakUi(){
+    document.querySelectorAll('[data-ai-speak]').forEach(b => {
+      const on = chat.speaking === parseInt(b.dataset.aiSpeak);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '⏹ Parar' : '🔊 Escuchar';
+    });
+  }
+  // Solo corta la voz si es la del asistente (no la de los ejercicios).
+  function aiSpeakStop(){
+    if (chat.speaking === null) return;
+    chat.speaking = null; chat.speakSeq++;
+    try { speechSynthesis.cancel(); } catch {}
+    aiSpeakUi();
+  }
+  function aiSpeak(idx){
+    if (!AI_TTS) return;
+    if (chat.speaking === idx) return aiSpeakStop();
+    aiSpeakStop();
+    const fuente = idx < 0 ? AI_BIENVENIDA : chat.msgs[idx]?.text;
+    const partes = aiChunks(aiSpeakText(fuente));
+    if (!partes.length) return;
+    try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {}
+    if (!sfVoice) sfVoice = pickSpanishVoice();
+    chat.speaking = idx; const seq = ++chat.speakSeq;
+    let i = 0;
+    const next = () => {
+      if (seq !== chat.speakSeq) return;
+      if (i >= partes.length) { chat.speaking = null; aiSpeakUi(); return; }
+      const u = new SpeechSynthesisUtterance(partes[i++]);
+      if (sfVoice) { u.voice = sfVoice; u.lang = sfVoice.lang; } else { u.lang = 'es-AR'; }
+      u.rate = isPlus60() ? 0.85 : 0.95; u.pitch = 1; u.volume = 1;
+      let listo = false, guard = null;
+      const fin = () => { if (listo) return; listo = true; clearTimeout(guard); next(); };
+      u.onend = fin; u.onerror = fin;
+      guard = setTimeout(fin, Math.max(6000, u.text.length * 120));
+      currentUtterance = u;
+      try { speechSynthesis.speak(u); } catch { fin(); }
+    };
+    next();
+    aiSpeakUi();
+  }
+  /* ── Dictado por voz (para la pregunta o para el informe) ── */
   function aiMicUi(){
-    const b = $('#aiMic');
-    if (b) { b.classList.toggle('on', chat.listening); b.textContent = chat.listening ? '⏹' : '🎤'; b.setAttribute('aria-pressed', String(chat.listening)); b.setAttribute('aria-label', chat.listening ? 'Terminar de dictar' : 'Dictar con la voz'); }
-    const l = $('#aiListen'); if (l) l.hidden = !chat.listening;
+    [['chat', '#aiMic', '#aiListen'], ['report', '#aiRepMic', '#aiRepListen']].forEach(([t, btnSel, listenSel]) => {
+      const on = chat.listening === t;
+      const b = $(btnSel);
+      if (b) {
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+        if (t === 'report') b.textContent = on ? '⏹ Terminé de leer' : '🎤 Leé tu informe en voz alta';
+        else { b.textContent = on ? '⏹' : '🎤'; b.setAttribute('aria-label', on ? 'Terminar de dictar' : 'Hablar en vez de escribir'); }
+      }
+      const l = $(listenSel); if (l) l.hidden = !on;
+    });
   }
   function aiMicStop(){
     if (!chat.listening && !aiRec) return;
@@ -1082,22 +1266,26 @@
     if (r) { try { r.stop(); } catch {} }
     aiMicUi();
   }
-  function aiMicToggle(){
+  function aiMicToggle(target){
     if (!AI_SR) return;
-    if (chat.listening) return aiMicStop();
-    if (!$('#aiInput')) return;
+    if (chat.listening) { const era = chat.listening; aiMicStop(); if (era === target) return; }
+    const sel = AI_INPUTS[target];
+    if (!$(sel)) return;
+    aiSpeakStop();
     let rec;
     try { rec = new AI_SR(); } catch { toast('Tu navegador no permite dictar. Usá el micrófono del teclado.'); return; }
     rec.lang = 'es-AR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    const max = target === 'report' ? AI_REP_MAX : 4000;
     // Cada tramo de voz se agrega al final de lo que ya está escrito.
     let base = '', heard = false;
-    const startTramo = () => { const v = $('#aiInput')?.value || ''; base = v && !/\s$/.test(v) ? v + ' ' : v; heard = false; };
+    const startTramo = () => { const v = $(sel)?.value || ''; base = v && !/\s$/.test(v) ? v + ' ' : v; heard = false; };
     rec.onresult = e => {
-      const input = $('#aiInput'); if (!input) return aiMicStop();
+      const input = $(sel); if (!input) return aiMicStop();
       let txt = '';
       for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
       heard = heard || txt.trim().length > 0;
-      input.value = (base + txt).slice(0, 4000); chat.draft = input.value; aiAutosize(input);
+      input.value = (base + txt).slice(0, max);
+      if (target === 'report') chat.repDraft = input.value; else { chat.draft = input.value; aiAutosize(input); }
     };
     rec.onerror = e => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Para dictar, permití el micrófono en tu navegador.');
@@ -1107,31 +1295,41 @@
     };
     rec.onend = () => {
       // Si sigue escuchando y en este tramo habló, arranca otro tramo para que pueda leer el informe entero.
-      if (chat.listening && aiRec === rec && heard && $('#aiInput')) { startTramo(); try { rec.start(); return; } catch {} }
+      if (chat.listening === target && aiRec === rec && heard && $(sel)) { startTramo(); try { rec.start(); return; } catch {} }
       if (aiRec === rec) { aiRec = null; chat.listening = false; aiMicUi(); }
     };
-    aiRec = rec; chat.listening = true; startTramo();
+    aiRec = rec; chat.listening = target; startTramo();
     try { rec.start(); } catch { aiRec = null; chat.listening = false; toast('No pudimos usar el micrófono. Probá de nuevo.'); }
     aiMicUi();
-    $('#aiInput')?.focus({ preventScroll: true });
+    $(sel)?.focus({ preventScroll: true });
   }
   function bindAssistantDynamic(){
-    document.querySelectorAll('[data-ai-chip]').forEach(b => b.onclick = () => {
-      const s = AI_SUGERENCIAS[parseInt(b.dataset.aiChip)];
-      if (s.mic) aiMicToggle(); else if (s.file) $('#aiFile')?.click(); else aiSend(s.t);
-    });
+    document.querySelectorAll('[data-ai-chip]').forEach(b => b.onclick = () => aiSendChat(AI_SUGERENCIAS[parseInt(b.dataset.aiChip)]));
     document.querySelectorAll('[data-ai-rm]').forEach(b => b.onclick = () => { chat.files.splice(parseInt(b.dataset.aiRm), 1); aiRefresh(); });
+    document.querySelectorAll('[data-ai-speak]').forEach(b => b.onclick = () => aiSpeak(parseInt(b.dataset.aiSpeak)));
+    document.querySelectorAll('[data-ai-relogin]').forEach(b => b.onclick = async () => {
+      aiMicStop(); aiSpeakStop();
+      await logout(true);
+      state.authView = 'login'; go('login');
+    });
   }
   function bindAssistant(){
     const form = $('#aiForm'); if (!form) return;
-    const input = $('#aiInput'), file = $('#aiFile');
-    form.onsubmit = e => { e.preventDefault(); aiSend(); };
-    $('#aiAttach').onclick = () => file.click();
-    const micBtn = $('#aiMic'); if (micBtn) micBtn.onclick = aiMicToggle;
-    file.onchange = async () => { const list = [...file.files]; file.value = ''; await aiAddFiles(list); };
+    const input = $('#aiInput'), rep = $('#aiRepText');
+    form.onsubmit = e => { e.preventDefault(); aiSendChat(); };
+    const micBtn = $('#aiMic'); if (micBtn) micBtn.onclick = () => aiMicToggle('chat');
+    const repMic = $('#aiRepMic'); if (repMic) repMic.onclick = () => aiMicToggle('report');
+    const cam = $('#aiCam'), file = $('#aiFile');
+    $('#aiCamBtn').onclick = () => cam.click();
+    $('#aiFileBtn').onclick = () => file.click();
+    [cam, file].forEach(el => el.onchange = async () => { const list = [...el.files]; el.value = ''; await aiAddFiles(list); });
+    $('#aiRepSend').onclick = aiSendReport;
+    rep.addEventListener('input', () => { chat.repDraft = rep.value; });
+    const voz = $('#aiVoz');
+    if (voz) voz.onchange = () => { chat.autoVoice = voz.checked; store.set('ai_voz', chat.autoVoice); if (!voz.checked) aiSpeakStop(); else aiUnlockVoice(); };
     input.addEventListener('input', () => { chat.draft = input.value; aiAutosize(input); });
     input.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); aiSend(); }
+      if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); aiSendChat(); }
     });
     aiAutosize(input);
     bindAssistantDynamic();
@@ -1161,7 +1359,7 @@
       const session = week?.sessions.find(s => s.id === sessionId);
       if (!session) return;
       if (b.dataset.warn === 'true') {
-        if (!confirm('Recomendamos completar la semana anterior antes de esta. ¿Querés continuar igual?')) return;
+        if (!confirm(`Recomendamos completar ${week._phase ? 'la fase anterior' : 'la semana anterior'} antes de esta. ¿Querés continuar igual?`)) return;
       }
       startSession(session, week);
     });
