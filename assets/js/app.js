@@ -93,12 +93,50 @@
     return false;
   }
   // Si quedó un código del QR sin canjear (el paciente entró por la app en vez de por /login), mandarlo a canjearlo
-  function goPendingCode() {
-    let pending = null;
-    try { pending = localStorage.getItem('sf_pending_code'); } catch {}
-    if (!pending) return false;
-    window.location.href = '/activar?code=' + encodeURIComponent(pending);
-    return true;
+  // El QR llega como /app?code=SF-XXXX (o /activar?code=… que reenvía acá). Se guarda hasta que la persona entre.
+  function captureQrCode() {
+    try {
+      const q = new URLSearchParams(location.search);
+      const c = (q.get('code') || '').trim().toUpperCase();
+      if (!c) return;
+      localStorage.setItem('sf_pending_code', c);
+      q.delete('code');
+      const rest = q.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    } catch {}
+  }
+  function pendingCode() { try { return localStorage.getItem('sf_pending_code') || null; } catch { return null; } }
+  // Ya con la cuenta abierta: canjea el código y abre el programa que regaló el médico. Devuelve true si lo abrió.
+  // Un solo canje a la vez (al crear la cuenta se disparan dos avisos de "entró" casi juntos)
+  let redeemInFlight = null;
+  function redeemPending() {
+    if (!redeemInFlight) redeemInFlight = redeemPendingNow().finally(() => { redeemInFlight = null; });
+    return redeemInFlight;
+  }
+  async function redeemPendingNow() {
+    const code = pendingCode();
+    if (!code || !state.user) return false;
+    const { data, error } = await sb.rpc('redeem_invite_code', { p_code: code });
+    if (error) {
+      const m = error.message || '';
+      if (/fetch|network/i.test(m)) return false; // sin internet: se reintenta la próxima vez
+      try { localStorage.removeItem('sf_pending_code'); } catch {}
+      if (/usado/i.test(m)) toast('Ese QR ya se usó. Si es tuyo, tu programa ya está en tu cuenta.');
+      else if (/expir/i.test(m)) toast('El QR venció (dura 7 días). Pedile uno nuevo a tu médico.');
+      else toast('No pudimos activar el QR: ' + m);
+      return false;
+    }
+    try { localStorage.removeItem('sf_pending_code'); } catch {}
+    await loadUserData();
+    const pid = data && data.pathology;
+    if (pid && pathById(pid)) {
+      store.set('onboardingDone', true);
+      store.set('openedPath', pid);
+      Object.assign(state, { currentPath: pid, currentRegion: regionOfPath(pid), currentZone: zoneOfPath(pid), view: 'pathology' });
+      toast(`🎁 Programa activado: ${data.duration_days || 28} días gratis`);
+      return true;
+    }
+    return false;
   }
 
   /* ══════════════════════════════════════
@@ -252,11 +290,11 @@
   async function init() {
     document.body.classList.toggle('dark', state.dark);
     captureSharedLink();
+    captureQrCode();
     const entrada = landingEntry();
     try {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
-        if (goPendingCode()) return;
         state.user = session.user;
         await loadUserData();
         await loadPainLog();
@@ -275,10 +313,12 @@
       // Programas por fases (post cirugía): cada "semana" es una fase y se muestra así
       for (const pr of Object.values(state.programs)) for (const w of (pr.weeks || [])) w._phase = !!pr.phase_based;
       // Llegó por un link compartido y no tiene cuenta: directo a crear cuenta
-      if (!state.user && pendingShared()) { state.view = 'login'; state.authView = 'register'; }
+      if (!state.user && pendingCode()) { state.view = 'login'; state.authView = entrada || 'register'; }
+      else if (!state.user && pendingShared()) { state.view = 'login'; state.authView = 'register'; }
       else if (!state.user && entrada) { state.view = 'login'; state.authView = entrada; }
       // Con cuenta abierta: link compartido o QR primero; si no, Mi última sesión (o Inicio si es nuevo)
-      if (state.user && !(sharedRedirect() || trialRedirect())) state.view = homeView();
+      const fromQr = state.user ? await redeemPending() : false;
+      if (state.user && !fromQr && !(sharedRedirect() || trialRedirect())) state.view = homeView();
       render();
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
     } catch (error) {
@@ -287,8 +327,8 @@
     sb.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session?.user && !state.user) {
         state.user = session.user;
-        loadUserData().then(() => loadPainLog()).then(() => {
-          if (goPendingCode()) return;
+        loadUserData().then(() => loadPainLog()).then(async () => {
+          if (await redeemPending()) { render(); return; }
           state.view = 'dashboard';
           if (sharedRedirect() || trialRedirect()) { render(); return; }
           state.view = homeView();
@@ -399,7 +439,7 @@
     if (error) return showAuthMsg(translateError(error.message), 'error');
     state.user = data.user;
     await loadUserData();
-    if (goPendingCode()) return;
+    if (await redeemPending()) { clearPlayer(); render(); return; }
     if (sharedRedirect() || trialRedirect()) { clearPlayer(); render(); toast('¡Bienvenido/a!'); return; }
     go('dashboard');
     toast('¡Bienvenido/a!');
@@ -420,7 +460,7 @@
       state.user = data.user;
       if (name) await saveProfile({ display_name: name });
       await loadUserData();
-      if (goPendingCode()) return;
+      if (await redeemPending()) { clearPlayer(); render(); return; }
       if (sharedRedirect() || trialRedirect()) { clearPlayer(); render(); toast('¡Cuenta creada! Bienvenido/a'); return; }
       go('dashboard');
       toast('¡Cuenta creada! Bienvenido/a');
@@ -482,7 +522,8 @@
   function renderLogin() {
     const v = state.authView || 'login';
     const shared = pendingShared();
-    const registerSub = shared ? `Creá tu cuenta gratis y empezá tu programa de <strong>${shared.path.title}</strong>.` : 'La Semana 1 de cada programa es gratis.';
+    const fromQr = !!pendingCode();
+    const registerSub = fromQr ? '🎁 Tu médico te regaló un programa. Creá tu cuenta y se abre solo, con 28 días gratis.' : (shared ? `Creá tu cuenta gratis y empezá tu programa de <strong>${shared.path.title}</strong>.` : 'La Semana 1 de cada programa es gratis.');
     let inner;
     if (v === 'register') {
       inner = `<button type="button" class="btn btn-ghost" data-auth-back>← Volver</button>
@@ -505,7 +546,7 @@
     } else {
       inner = `<button type="button" class="btn btn-ghost" data-auth-back>← Volver</button>
         <div class="brand"><span class="brand-mark">SF</span>SpineFlow</div>
-        <h1>Bienvenido/a</h1><p class="muted">Ingresá para continuar con tu programa.</p>
+        <h1>Bienvenido/a</h1><p class="muted">${fromQr ? '🎁 Entrá y se abre el programa que te regaló tu médico.' : 'Ingresá para continuar con tu programa.'}</p>
         <div id="authMsg"></div>
         <div class="field"><label>Correo electrónico</label><input type="email" id="authEmail" required placeholder="tu@email.com" autocomplete="email"></div>
         <div class="field"><label>Contraseña</label><input type="password" id="authPass" required minlength="4" placeholder="••••••••" autocomplete="current-password"></div>
