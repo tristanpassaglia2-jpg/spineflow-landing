@@ -81,10 +81,16 @@ const PATHOLOGY_NAMES = {
   espasmo_dorsal:'Espasmo dorsal', escoliosis:'Escoliosis', dorsalgia:'Dorsalgia',
   hernia_lumbar:'Hernia lumbar con ciatalgia', lumbalgia:'Lumbalgia mecánica',
   piramidal:'Síndrome piramidal (falsa ciática)', facetario:'Síndrome facetario',
-  sacroileitis:'Sacroileítis', pubalgia:'Pubalgia', postcirugia:'Rehabilitación post-cirugía de columna'
+  sacroileitis:'Sacroileítis', pubalgia:'Pubalgia', postcirugia:'Rehabilitación post-cirugía de columna',
+  core_deportistas:'Core para deportistas con lumbalgia', plus60_fuerza:'Fuerza funcional (más de 65)',
+  plus60_equilibrio:'Equilibrio y marcha (más de 65)', plus60_core:'Core y estabilidad (más de 65)', plus60_postura:'Postura y columna dorsal (más de 65)'
 };
 
 const params = new URLSearchParams(window.location.search);
+// QR del médico: se activa adentro de la app (crear cuenta → programa abierto), sin pasar por otras páginas
+if (params.get('code')) {
+  window.location.replace('/app?code=' + encodeURIComponent(params.get('code').trim().toUpperCase()));
+}
 let activatedPathology = null;
 
 // Después de activar, ir DIRECTO al programa de la patología indicada (antes iba a la portada)
@@ -116,6 +122,7 @@ async function activarCodigo() {
   if (error) {
     errEl.style.display = 'block';
     let msg = error.message || 'Error al activar el código';
+  if (/usado/i.test(msg)) msg = 'Ese código ya se usó. Si era tuyo, tu programa ya está en tu cuenta.';
     if (/expir/i.test(msg)) msg = 'El código venció (dura 7 días). Pedile a tu médico uno nuevo.';
     errEl.textContent = msg;
     return;
@@ -132,20 +139,15 @@ async function activarCodigo() {
 
 // Helper: ir al login guardando el código pendiente
 function irALogin() {
-  if (codeParam) localStorage.setItem('sf_pending_code', codeParam.toUpperCase());
-  window.location.href = '/login';
+  window.location.href = '/app?entrar=1';
 }
 
 // Init
 sb.auth.onAuthStateChange((event, session) => {
+  if (params.get('code')) return; // ya se reenvió a la app
   document.getElementById('loading').style.display = 'none';
   if (!session) {
     // Si venís del QR con code, guardalo y mandate al login directo
-    if (codeParam) {
-      localStorage.setItem('sf_pending_code', codeParam.toUpperCase());
-      window.location.href = '/login';
-      return;
-    }
     document.getElementById('login-required').style.display = 'block';
     return;
   }
