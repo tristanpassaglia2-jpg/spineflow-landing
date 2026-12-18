@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SpineFlow">
 <title>SpineFlow — Programa clínico de rehabilitación de columna</title>
-<meta name="description" content="Programa de ejercicios de rehabilitación de columna, indicado por tu médico. 100 ejercicios, 18 programas clínicos, seguimiento clínico real.">
+<meta name="description" content="Programa de ejercicios de rehabilitación de columna, indicado por tu médico. 100 ejercicios, 19 programas clínicos, seguimiento clínico real.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,450;9..144,560;9..144,650&family=Inter:wght@400;500;600;650;750;850&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -212,6 +212,27 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
 .shared-banner p{margin:0;font-size:15.5px;color:var(--ink);line-height:1.45}
 .shared-banner strong{color:var(--teal)}
 .shared-banner a{display:inline-block;margin-top:10px;background:var(--teal);color:#fff;font-weight:750;padding:10px 16px;border-radius:12px;text-decoration:none}
+
+/* ============ DOS PUERTAS: pacientes / profesionales ============ */
+.doors{padding:10px 0 70px}
+.doors-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.door{display:flex;flex-direction:column;gap:10px;border-radius:26px;padding:34px 32px;border:2px solid var(--line);background:var(--white);box-shadow:var(--shadow);transition:.2s transform,.2s border-color}
+.door:hover{transform:translateY(-3px);border-color:var(--teal)}
+.door-ico{font-size:40px;line-height:1}
+.door h2{font-size:clamp(26px,3vw,34px);font-weight:560}
+.door p{color:var(--muted);font-size:16.5px;line-height:1.5}
+.door-list{list-style:none;display:grid;gap:8px;margin:6px 0 10px}
+.door-list li{display:flex;gap:10px;font-size:15.5px;color:var(--ink)}
+.door-list li:before{content:"✓";color:var(--teal);font-weight:900}
+.door-go{margin-top:auto;align-self:flex-start;font-size:16px;padding:14px 22px}
+.door-pro{background:var(--nav);border-color:var(--nav);color:#fff}
+.door-pro h2{color:#fff}.door-pro p{color:#a9c0c3}.door-pro .door-list li{color:#d5e4e6}
+.door-pro .door-list li:before{color:var(--teal2)}
+.door-pro .door-go{background:var(--teal2);color:#04262a;box-shadow:none}
+.door-pro:hover{border-color:var(--teal2)}
+.nav-pro{color:var(--teal)}
+.split-cta{display:inline-flex;margin-top:4px;background:var(--teal2);color:#04262a;font-weight:750;padding:13px 20px;border-radius:13px}
+@media(max-width:860px){.doors-grid{grid-template-columns:1fr}.door{padding:28px 24px}.nav-pro{display:none}}
 </style>
 </head>
 <body>
@@ -223,12 +244,12 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
     <div class="brand"><span class="brand-mark">SF</span>SpineFlow</div>
     <div class="nav-links">
       <a href="#como-funciona">Cómo funciona</a>
-      <a href="#medicos">Para médicos</a>
+      <a href="#portales">Pacientes y profesionales</a>
       <a href="#precio">Precio</a>
       <a href="/aviso-medico">Aviso médico</a>
     </div>
     <div class="nav-actions">
-      
+      <a href="/medico" class="btn btn-ghost nav-pro">🩺 Portal profesional</a>
       <a href="/app?entrar=1" class="btn btn-outline">Ingresar</a>
     </div>
   </div>
@@ -240,14 +261,14 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
       <div id="sharedBanner"></div>
       <span class="eyebrow">Diseñado por médicos y kinesiólogos especialistas en patología de columna vertebral</span>
       <h1>Rehabilitá tu columna desde tu casa, con <em>guía clínica</em> real</h1>
-      <p class="lede">18 programas progresivos de rehabilitación de columna, indicados por tu médico y guiados paso a paso — <strong>sin moverte de tu casa, solo necesitás una colchoneta</strong>. Cada semana avanza según cómo responde tu cuerpo.</p>
+      <p class="lede">19 programas progresivos de rehabilitación, indicados por tu médico y guiados paso a paso — <strong>sin moverte de tu casa, solo necesitás una colchoneta</strong>. Cada semana avanza según cómo responde tu cuerpo.</p>
       <div class="hero-actions">
         <a href="/app?crear=1" class="btn btn-primary btn-lg" data-empezar>Empezá gratis</a>
         <a href="#instalar" class="btn btn-install-hero btn-lg">📲 Instalar app</a>
       </div>
       <div class="trust-row">
         <span>100 ejercicios con imagen real</span>
-        <span>18 programas clínicos</span>
+        <span>19 programas clínicos</span>
         <span>En tu casa, con una colchoneta</span>
       </div>
     </div>
@@ -264,11 +285,38 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
   </div>
 </section>
 
+<section class="doors" id="portales">
+  <div class="wrap doors-grid">
+    <a class="door door-patient" href="/app?crear=1" data-empezar>
+      <span class="door-ico" aria-hidden="true">🙋</span>
+      <h2>Soy paciente</h2>
+      <p>Ejercicios guiados para tu columna, en tu casa.</p>
+      <ul class="door-list">
+        <li>¿Tu médico te mostró un QR? Escanealo con la cámara del celular y tu programa se abre solo.</li>
+        <li>Si no tenés diagnóstico, tocás la zona que te duele y elegís lo que más se parece a lo tuyo.</li>
+        <li>Programas aparte para mayores de 65, jóvenes y deportistas, y después de una cirugía de columna.</li>
+      </ul>
+      <span class="btn btn-primary door-go">Entrar como paciente →</span>
+    </a>
+    <a class="door door-pro" href="/medico">
+      <span class="door-ico" aria-hidden="true">🧑‍⚕️</span>
+      <h2>Soy profesional de la salud</h2>
+      <p>Indicá el programa desde el consultorio, en segundos.</p>
+      <ul class="door-list">
+        <li>Elegís la patología y aparece el QR en tu pantalla.</li>
+        <li>El paciente lo escanea y se lleva gratis 28 días del programa de esa patología.</li>
+        <li>Ves en tu panel qué QR ya se usaron.</li>
+      </ul>
+      <span class="btn door-go">Entrar al portal profesional →</span>
+    </a>
+  </div>
+</section>
+
 <div class="proof">
   <div class="wrap proof-inner">
     <div class="proof-item"><strong>100</strong><span>Ejercicios con foto real</span></div>
-    <div class="proof-item"><strong>18</strong><span>Programas clínicos</span></div>
-    <div class="proof-item"><strong>216</strong><span>Sesiones clínicas</span></div>
+    <div class="proof-item"><strong>19</strong><span>Programas clínicos</span></div>
+    <div class="proof-item"><strong>228</strong><span>Sesiones clínicas</span></div>
     <div class="proof-item"><strong>4</strong><span>Semanas por programa</span></div>
   </div>
 </div>
@@ -283,8 +331,8 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
     <div class="steps">
       <div class="step">
         <span class="step-mark">Empezá</span>
-        <h3>Elegí tu zona y tu patología</h3>
-        <p>Cervical, dorsal, lumbar o +60. Cada módulo tiene sus programas — elegís el tuyo, creás tu cuenta en 30 segundos y arrancás.</p>
+        <h3>Escaneá el QR o elegí tu zona</h3>
+        <p>Si tu médico te mostró el QR, tu programa se abre solo. Si no, tocás dónde te duele: cuello, espalda media, cintura o glúteo. Y aparte hay programas para mayores de 65, jóvenes y deportistas, y post quirúrgico de columna.</p>
         <div class="step-line"></div>
       </div>
       <div class="step">
@@ -317,12 +365,13 @@ footer{background:var(--nav);color:#8fa5a8;padding:56px 0 34px}
     <div class="split-col">
       <span class="eyebrow">Para médicos y kinesiólogos</span>
       <h3>Extendé tu indicación fuera del consultorio</h3>
-      <p>Generás el código con la patología ya cargada — el paciente entra directo a lo que vos indicaste, no a un menú suelto que se autodiagnostica.</p>
+      <p>Generás un QR con la patología ya cargada. El paciente lo escanea en el consultorio y entra directo a lo que vos indicaste, no a un menú suelto donde se autodiagnostica.</p>
       <ul class="split-list">
-        <li>Código de un solo uso, vale 7 días</li>
-        <li>4 semanas del programa completo, gratis para tu paciente</li>
-        <li>Vos ves qué pacientes lo están usando</li>
+        <li>QR de un solo uso, generado en el momento</li>
+        <li>28 días del programa completo, gratis para tu paciente</li>
+        <li>Ves en tu panel qué QR ya se usaron</li>
       </ul>
+      <a class="split-cta" href="/medico">Entrar al portal profesional →</a>
     </div>
   </div>
 </section>
