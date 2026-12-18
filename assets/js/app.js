@@ -463,7 +463,7 @@
   function renderLanding() {
     app.innerHTML = `<div class="landing">
       <nav class="landing-nav"><div class="brand"><span class="brand-mark">SF</span>SpineFlow</div><div class="landing-actions"><button class="btn btn-light landing-login" data-action="login">Ingresar</button></div></nav>
-      <main class="hero"><div class="hero-copy"><p class="eyebrow">Rehabilitación de columna · Guiada y progresiva</p><h1>Volvé a moverte con <span>confianza.</span></h1><p>Un programa clínico claro para acompañar tu recuperación cervical, dorsal, lumbar o adultos +60. 100 ejercicios específicos, seguimiento y una guía humana en cada paso.</p><div class="hero-actions"><button class="btn btn-primary" data-action="register">Empezá gratis →</button><button class="btn btn-light" data-action="login">Ya tengo una cuenta</button></div><div class="trust-row"><span>Diseño clínico</span><span>Progreso medible</span><span>En casa o consultorio</span></div></div>
+      <main class="hero"><div class="hero-copy"><p class="eyebrow">Rehabilitación de columna · Guiada y progresiva</p><h1>Volvé a moverte con <span>confianza.</span></h1><p>Un programa clínico claro para acompañar tu recuperación cervical, dorsal o lumbar, con programas aparte para mayores de 65. 100 ejercicios específicos, seguimiento y una guía humana en cada paso.</p><div class="hero-actions"><button class="btn btn-primary" data-action="register">Empezá gratis →</button><button class="btn btn-light" data-action="login">Ya tengo una cuenta</button></div><div class="trust-row"><span>Diseño clínico</span><span>Progreso medible</span><span>En casa o consultorio</span></div></div>
       <div class="hero-visual"><img class="hero-photo" src="media/coach/mi-profe.webp" alt="Tu profe de SpineFlow"><div class="coach-badge"><span class="coach-dot"></span><div><strong>Tu profe</strong><span>Te guía en los 100 ejercicios</span></div></div></div></main>
       <section class="proof-strip"><div><strong>100</strong><span>ejercicios específicos</span></div><div><strong>4</strong><span>módulos SpineFlow</span></div><div><strong>18</strong><span>programas por patología</span></div><div><strong>1-5</strong><span>fases visuales por ejercicio</span></div></section>
     </div>`;
@@ -563,9 +563,9 @@
   const ZONES = [
     { id: 'cuello', label: 'Cuello', color: '#2f7fd0', region: 'cervical', paths: ['cervicalgia_espasmo', 'hernia_cervical', 'occipital', 'desfiladero'] },
     { id: 'espalda', label: 'Espalda media', color: '#1aa36f', region: 'dorsal', paths: ['dorsalgia', 'espasmo_dorsal', 'escoliosis'] },
-    { id: 'cintura', label: 'Cintura', color: '#d9771a', region: 'lumbar', paths: ['lumbalgia', 'hernia_lumbar', 'facetario', 'core_deportistas', 'postcirugia'] },
+    { id: 'cintura', label: 'Cintura', color: '#d9771a', region: 'lumbar', paths: ['lumbalgia', 'hernia_lumbar', 'facetario'] },
     { id: 'gluteo', label: 'Glúteo e ingle', color: '#b4579c', region: null, paths: ['piramidal', 'sacroileitis', 'pubalgia'] },
-    { id: 'mayores', label: '60 años o más', color: '#0f8b84', region: '+60', paths: ['plus60_fuerza', 'plus60_equilibrio', 'plus60_core', 'plus60_postura'] }
+    { id: 'mayores', label: 'Más de 65 años', color: '#0f8b84', region: '+60', paths: ['plus60_fuerza', 'plus60_equilibrio', 'plus60_core', 'plus60_postura'] }
   ];
   // Frase simple que ve el paciente (el nombre médico va abajo, más chico)
   const PLAIN = {
@@ -590,6 +590,8 @@
     plus60_postura: 'Quiero mejorar la postura'
   };
   const REGION_TO_ZONE = { cervical: 'cuello', dorsal: 'espalda', lumbar: 'cintura', '+60': 'mayores' };
+  // Programas por perfil (no por zona): van en su propio bloque del Inicio, nunca dentro de una zona
+  const PROFILE_PATHS = ['core_deportistas', 'postcirugia'];
   function zoneList() {
     const used = new Set();
     const zones = ZONES.map(z => {
@@ -597,6 +599,7 @@
       paths.forEach(id => used.add(id));
       return Object.assign({}, z, { paths });
     });
+    PROFILE_PATHS.forEach(id => used.add(id));
     // Cualquier programa nuevo que no esté en la lista entra en la zona de su módulo
     for (const r of state.regions) {
       for (const p of (r.pathologies || [])) {
@@ -705,43 +708,70 @@
   /* ── Inicio: ¿Dónde te duele? ── */
   function bodySVG() {
     const z = id => ZONES.find(x => x.id === id).color;
-    const zone = (id, label, shape) => `<g class="body-zone" data-zone="${id}" role="button" tabindex="0" aria-label="${label}">${shape.replace('/>', ` fill="${z(id)}"/>`)}</g>`;
-    return `<svg class="body-map" viewBox="0 0 230 320" role="group" aria-label="Cuerpo de espalda: tocá dónde te duele">
-      <g fill="#dbe7e5" aria-hidden="true">
-        <circle cx="115" cy="30" r="22"/>
-        <path d="M58 72 Q115 54 172 72 L184 160 L174 232 L56 232 L46 160 Z"/>
-        <path d="M58 74 L28 168 L38 174 L68 104 Z"/><path d="M172 74 L202 168 L192 174 L162 104 Z"/>
-        <path d="M60 232 L70 318 L108 318 L112 234 Z"/><path d="M170 232 L160 318 L122 318 L118 234 Z"/>
+    // Cada zona: forma sobre el cuerpo + línea + nombre al costado (todo se puede tocar)
+    const zone = (id, label, shapes, lineY, fromX, textLines) => {
+      const c = z(id);
+      const text = textLines.map((t, i) => `<tspan x="236" dy="${i ? 19 : 0}">${t}</tspan>`).join('');
+      const textY = lineY + 6 - (textLines.length - 1) * 9;
+      return `<g class="body-zone" data-zone="${id}" role="button" tabindex="0" aria-label="${label}">
+        ${shapes.map(sh => sh.replace('/>', ` class="zf" fill="${c}"/>`)).join('')}
+        <line class="zline" x1="${fromX}" y1="${lineY}" x2="228" y2="${lineY}" stroke="${c}"/>
+        <circle cx="228" cy="${lineY}" r="4" fill="${c}"/>
+        <text class="zl" x="236" y="${textY}" fill="${c}">${text}</text>
+      </g>`;
+    };
+    return `<svg class="body-map" viewBox="0 0 330 400" role="group" aria-label="Cuerpo visto de espalda: tocá la zona que te duele">
+      <g class="body-figure" aria-hidden="true">
+        <ellipse cx="120" cy="40" rx="25" ry="30"/>
+        <ellipse cx="95" cy="43" rx="4" ry="8"/><ellipse cx="145" cy="43" rx="4" ry="8"/>
+        <path d="M107 62 L133 62 L136 90 L104 90 Z"/>
+        <path d="M104 86 C90 92 70 94 58 102 C48 109 46 124 50 142 C54 168 62 196 68 222 C64 240 60 258 62 284 C82 298 158 298 178 284 C180 258 176 240 172 222 C178 196 186 168 190 142 C194 124 192 109 182 102 C170 94 150 92 136 86 Z"/>
+        <path d="M58 102 C44 106 36 120 36 140 C34 172 32 204 30 236 C29 252 28 262 30 270 C32 280 44 280 46 270 C48 258 48 248 50 236 C54 206 58 176 60 150 Z"/>
+        <path d="M182 102 C196 106 204 120 204 140 C206 172 208 204 210 236 C211 252 212 262 210 270 C208 280 196 280 194 270 C192 258 192 248 190 236 C186 206 182 176 180 150 Z"/>
+        <ellipse cx="38" cy="284" rx="9" ry="13"/><ellipse cx="202" cy="284" rx="9" ry="13"/>
+        <path d="M64 280 C62 320 64 356 70 392 L104 392 C106 356 112 322 118 296 Z"/>
+        <path d="M176 280 C178 320 176 356 170 392 L136 392 C134 356 128 322 122 296 Z"/>
       </g>
-      ${zone('cuello', 'Cuello', '<rect x="96" y="50" width="38" height="28" rx="9"/>')}
-      ${zone('espalda', 'Espalda media', '<rect x="70" y="84" width="90" height="62" rx="14"/>')}
-      ${zone('cintura', 'Cintura', '<rect x="64" y="152" width="102" height="40" rx="14"/>')}
-      ${zone('gluteo', 'Glúteo e ingle', '<rect x="58" y="198" width="114" height="40" rx="16"/>')}
+      <g class="body-lines" aria-hidden="true">
+        <line x1="120" y1="94" x2="120" y2="272"/>
+        <path d="M86 114 C96 110 104 118 103 132 C101 146 92 151 84 147"/>
+        <path d="M154 114 C144 110 136 118 137 132 C139 146 148 151 156 147"/>
+      </g>
+      ${zone('cuello', 'Cuello', ['<rect x="104" y="62" width="32" height="28" rx="10"/>'], 76, 136, ['Cuello'])}
+      ${zone('espalda', 'Espalda media', ['<path d="M76 104 C92 98 148 98 164 104 C170 130 168 160 164 186 L76 186 C72 160 70 130 76 104 Z"/>'], 145, 166, ['Espalda', 'media'])}
+      ${zone('cintura', 'Cintura', ['<rect x="72" y="192" width="96" height="40" rx="16"/>'], 212, 168, ['Cintura'])}
+      ${zone('gluteo', 'Glúteo', ['<ellipse cx="96" cy="262" rx="28" ry="24"/>', '<ellipse cx="144" cy="262" rx="28" ry="24"/>'], 262, 172, ['Glúteo'])}
     </svg>`;
   }
   function dashboard() {
     const name = state.displayName || state.user?.email?.split('@')[0] || '';
     const zones = zoneList().filter(z => z.id !== 'mayores' && z.paths.length);
     const trialId = (state.trialPathologies || []).find(id => pathById(id));
-    const trialCard = trialId ? `<section class="card home-trial"><div><span class="pill free">Indicado por tu médico</span><h3>${plainName(trialId)}</h3><p class="muted">${pathById(trialId).title}</p></div><button class="btn btn-primary" data-open-path="${trialId}">Abrir mi programa</button></section>` : '';
-    const shortcut = (attr, text) => `<button class="home-short" ${attr}><span>${text}</span><span aria-hidden="true">›</span></button>`;
-    const shorts = [
-      zoneById('mayores')?.paths.length ? shortcut('data-zone="mayores"', 'Tengo 60 años o más') : '',
-      pathById('core_deportistas') ? shortcut('data-open-path="core_deportistas"', 'Soy deportista y me duele la cintura') : '',
-      pathById('postcirugia') ? shortcut('data-open-path="postcirugia"', 'Me operaron de la columna') : '',
-      `<a class="home-short" href="/activar"><span>Mi médico me dio un código</span><span aria-hidden="true">›</span></a>`
+    // Bloque 1: lo que indicó el médico (si escaneó el QR) o cómo usar el QR
+    const doctorBlock = trialId
+      ? `<section class="card home-trial"><div><span class="pill free">Indicado por tu médico</span><h3>${plainName(trialId)}</h3><p class="muted">${pathById(trialId).title}</p></div><button class="btn btn-primary" data-open-path="${trialId}">Abrir mi programa</button></section>`
+      : `<section class="home-qr"><span class="home-qr-ico" aria-hidden="true">📷</span><div><strong>¿Tu médico te mostró un QR?</strong><p>Escanealo con la cámara del celular y tu programa se abre solo. <a href="/activar">¿No te anda la cámara?</a></p></div></section>`;
+    // Bloque 3: programas por perfil, separados de las zonas
+    const profCard = (attr, ico, title, sub) => `<button class="profile-card" ${attr}><span class="profile-ico" aria-hidden="true">${ico}</span><strong>${title}</strong><span>${sub}</span></button>`;
+    const profiles = [
+      zoneById('mayores')?.paths.length ? profCard('data-zone="mayores"', '🧓', 'Más de 65 años', 'Tonificación general: fuerza, equilibrio, postura y zona media') : '',
+      pathById('core_deportistas') ? profCard('data-open-path="core_deportistas"', '🏃', 'Jóvenes y deportistas con dolor lumbar', 'Fortalecé la zona media para volver a entrenar') : '',
+      pathById('postcirugia') ? profCard('data-open-path="postcirugia"', '🏥', 'Post quirúrgico de columna', 'Recuperación por fases después de la operación') : ''
     ].join('');
     return `<div class="home">
-      <div class="home-head"><p class="eyebrow">Hola${name ? ', ' + name : ''}</p><h1>¿Dónde te duele?</h1><p class="muted">Tocá la zona en el cuerpo (lo ves de espalda) o elegí abajo.</p></div>
-      ${trialCard}
-      <div class="home-grid">
-        <div class="home-body">${bodySVG()}</div>
-        <div class="home-side">
-          <div class="home-zones">${zones.map(z => `<button class="home-zone" data-zone="${z.id}" style="--zc:${z.color}">${z.label}</button>`).join('')}</div>
-          <p class="home-or">O elegí lo que te pasa</p>
-          <div class="home-shorts">${shorts}</div>
+      <p class="eyebrow">Hola${name ? ', ' + name : ''}</p>
+      ${doctorBlock}
+      <section class="home-block home-pain">
+        <div class="home-head"><h1>¿Dónde te duele?</h1><p class="home-lead">Si tu médico no te dio un diagnóstico, tocá la zona que te duele.</p></div>
+        <div class="home-grid">
+          <div class="home-body">${bodySVG()}</div>
+          <div class="home-side">
+            <p class="home-side-title">O elegí la zona acá:</p>
+            <div class="home-zones">${zones.map(z => `<button class="home-zone" data-zone="${z.id}" style="--zc:${z.color}">${z.label}</button>`).join('')}</div>
+          </div>
         </div>
-      </div>
+      </section>
+      ${profiles ? `<section class="home-block home-profiles"><h2>Programas según tu situación</h2><p class="muted">No dependen de una zona: elegí el que se parece a vos.</p><div class="profile-grid">${profiles}</div></section>` : ''}
     </div>`;
   }
 
@@ -756,7 +786,7 @@
       return `<button class="zone-option" data-open-path="${id}"><strong>${plainName(id)}</strong><span class="zone-clinical">${p.title}</span>${badge}</button>`;
     }).join('');
     return `<button class="btn btn-dark back-button" data-view="dashboard">← Volver al cuerpo</button>
-      <div class="page-head"><div><p class="eyebrow">${zone.id === 'mayores' ? 'Programas para 60 años o más' : 'Zona'}</p><h1>${zone.label}</h1><p>¿Cuál se parece más a lo que sentís?</p></div></div>
+      <div class="page-head"><div><p class="eyebrow">${zone.id === 'mayores' ? 'Tonificación general' : 'Zona'}</p><h1>${zone.label}</h1><p>¿Cuál se parece más a lo que sentís?</p></div></div>
       <div class="zone-list">${cards}</div>`;
   }
 
@@ -772,7 +802,7 @@
   }
   function backToZone() {
     const zone = zoneById(zoneOfPath(state.currentPath));
-    return `<button class="btn btn-dark back-button" data-back-zone="${zone ? zone.id : ''}">← ${zone ? zone.label : 'Volver'}</button>`;
+    return `<button class="btn btn-dark back-button" data-back-zone="${zone ? zone.id : ''}">← ${zone ? zone.label : 'Volver al inicio'}</button>`;
   }
   function isSessionUnlocked(session, week, pathId) {
     // Semana 1 completa gratis, resto Premium (a menos que tenga código del médico o suscripción)
@@ -922,7 +952,7 @@
     return `<div class="page-head"><div><p class="eyebrow">Mi cuenta</p><h1>${name || 'Tu cuenta'}</h1><p>${state.user?.email || ''}</p></div></div>
       <div class="grid grid-2">
         <section class="card account-card"><small class="muted">Plan actual</small><h3>${planLabel}</h3><button class="btn ${state.premium ? 'btn-light' : 'btn-gold'}" data-premium>${planCta}</button></section>
-        <section class="card account-card"><h3>¿Te dieron un código?</h3><p class="muted">Si tu médico te dio un código SF, cargalo acá para abrir tu programa.</p><a class="btn btn-light" href="/activar">Cargar código</a></section>
+        <section class="card account-card"><h3>¿Tu médico te mostró un QR?</h3><p class="muted">Escanealo con la cámara del celular y tu programa se abre solo. Si la cámara no te anda, podés escribir el código que aparece debajo del QR.</p><a class="btn btn-light" href="/activar">Escribir el código</a></section>
         <section class="card account-card"><h3>¿Conocés a alguien con dolor de columna?</h3><p class="muted">Pasale SpineFlow por WhatsApp. Puede empezar gratis.</p><button class="btn btn-whatsapp" data-share>💬 Compartí SpineFlow</button></section>
         <section class="card account-card"><h3>Sesión</h3><p class="muted">Salir de SpineFlow en este dispositivo.</p><button class="btn btn-light" data-logout>Cerrar sesión</button></section>
       </div>
